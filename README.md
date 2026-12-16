@@ -36,7 +36,7 @@ Foi acrescentado um workflow em `.github/workflows/pages.yml` que publica **apen
 
 Para a publicação funcionar, em **Settings → Pages → Build and deployment**, seleciona **GitHub Actions**. O endereço previsto, **após uma execução de publicação bem-sucedida**, é: https://raqmp.github.io/Centr-fuga/.
 
-A inclusão do workflow **não confirma** que o GitHub Pages esteja ativado nem que o site já esteja acessível.
+**Estado verificado em 16-12-2026:** a publicação ainda não está ativa. A execução automática falhou porque o Pages ainda não está configurado e o GitHub recusou a tentativa de ativação através do token do workflow (`Resource not accessible by integration`). É necessário selecionar **GitHub Actions** nas definições do Pages e executar novamente o workflow. Consultar [a tarefa de publicação](https://github.com/raqmp/Centr-fuga/issues/3).
 
 ## Materiais originais ainda por incorporar
 
