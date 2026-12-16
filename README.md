@@ -24,19 +24,29 @@ Não estão ainda implementadas integrações reais de mapas, identificação po
 
 ## Entrada obrigatória com Google — versão do protótipo
 
-A aplicação apresenta agora **uma página inicial exclusiva de início de sessão**, com o botão «Continuar com Google». As cinco secções só são apresentadas **depois de o Firebase confirmar a autenticação**. Dentro da aplicação aparece o nome da conta e a opção «Terminar sessão»; sair volta à página inicial.
+A aplicação apresenta **uma página inicial exclusiva de início de sessão**, com o botão «Continuar com Google». As cinco secções só são apresentadas **depois de o Firebase confirmar a autenticação**. Dentro da aplicação aparece o nome da conta e a opção «Terminar sessão»; sair volta à página inicial.
 
-Para preservar, de forma demonstrativa, os dados introduzidos na aplicação entre visitas neste mesmo navegador, o estado dos formulários e registos é guardado em `localStorage`, em chaves separadas pelo `uid` Firebase da conta Google. Ao mudar de conta, a app troca o conjunto de dados local correspondente; não mostra os dados da sessão anterior.
+A versão original guarda uma cópia local dos dados no navegador. A integração Firestore adiciona armazenamento remoto separado por `uid` Firebase e sincronização, **quando o serviço e as regras forem ativados**.
 
-**Limites importantes:** este armazenamento é apenas local ao navegador, não tem sincronização entre dispositivos, não constitui uma base de dados protegida nem garante privacidade dos dados contra outras pessoas com acesso ao mesmo perfil de navegador. Não introduzir informações sensíveis. Para dados privados reais por conta (e acessíveis em vários dispositivos), será necessário implementar Cloud Firestore com regras de segurança por `request.auth.uid` e configurar a base de dados no Firebase. As cifras ilustrativas do Resumo continuam demonstrativas.
+**Limites importantes:** a cópia `localStorage` não garante privacidade contra pessoas com acesso ao mesmo perfil do navegador. A proteção dos dados remotos depende das regras Firestore aplicadas. As cifras ilustrativas do Resumo continuam demonstrativas.
 
 Validação: sintaxe dos scripts verificada com `node --check`, ecrã de acesso isolado testado num Chromium, entrada de teste simulada e verificação de alternância entre contas em memória/localStorage simulado. **O login Google real deverá ser verificado no domínio Vercel.**
+
+## Sincronização entre computador e telemóvel (Cloud Firestore)
+
+Está preparada a integração de **Cloud Firestore** para associar os dados de cada conta Google ao documento `users/{uid}/appData/prototype`. A aplicação lê os dados ao iniciar sessão, guarda alterações na nuvem e acompanha atualizações noutros dispositivos.
+
+**Configuração obrigatória antes de publicar esta versão:** criar uma base de dados Cloud Firestore no projeto Firebase `centrifuga-517912`, em **modo de produção**, e publicar as regras de acesso restrito contidas em [`firestore.rules`](firestore.rules). Adicionar apenas o ficheiro ao GitHub não instala as regras no Firebase. Sem a base de dados e as regras, a nova versão informa que não consegue carregar os dados e não entra nos formulários, para evitar perdas de informação.
+
+Consulta o [guia de ativação, migração de dados e testes](docs/firestore_sync.md).
+
+**Limitações:** dados concorrentes editados simultaneamente podem resultar em substituições (*last-write-wins*); falhas de rede exigem nova tentativa; a integração não substitui testes reais com as duas sessões e as regras de segurança publicadas.
 
 ## Acesso com conta Google (Firebase Authentication)
 
 O protótipo disponibiliza um painel «Continuar com Google», com apresentação da sessão e opção «Terminar sessão». O módulo utiliza o projeto Firebase `centrifuga-517912` configurado pela proprietária.
 
-**O estado do utilizador é gerido pelo Firebase, mas os dados de lavagens, máquinas e orçamento ainda não são associados a contas e não estão guardados numa base de dados.** O início de sessão real na Vercel precisa de ser verificado num navegador autorizado.
+**O estado do utilizador é gerido pelo Firebase.** Com a base de dados Firestore e as regras ativadas, os valores introduzidos podem ser sincronizados entre dispositivos com a mesma conta. A configuração e os testes de produção ainda precisam de ser concluídos.
 
 Consulta [as instruções e limitações da autenticação](docs/firebase_auth.md).
 
