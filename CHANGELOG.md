@@ -37,3 +37,14 @@
 - Adicionado armazenamento demonstrativo dos dados introduzidos em `localStorage`, separado pelo UID Firebase, no mesmo navegador, sem sincronização ou segurança de base de dados.
 - Mantidos a navegação, os cálculos e os cinco separadores originais.
 - Testado em Chromium com conta simulada e alternância de dados locais entre dois UIDs; início de sessão Google real ainda por verificar no domínio de produção.
+
+## 16-12-2026 — Cloud Firestore: sincronização entre dispositivos (preparada)
+
+- Adicionada integração Cloud Firestore ao login Google já existente.
+- O estado do protótipo passa a ser lido do documento `users/{uid}/appData/prototype` antes de abrir as cinco secções.
+- Guardadas alterações na nuvem e recebidas atualizações por `onSnapshot` entre dispositivos com a mesma conta.
+- Migração dos dados locais anteriormente guardados quando ainda não existe documento na nuvem.
+- Controlo de erros, indicador de sincronização e opção de repetir operações falhadas.
+- Introduzido o ficheiro `firestore.rules` com acesso exclusivo ao documento do utilizador autenticado.
+- Criado guia `docs/firestore_sync.md` com ativação da base de dados, publicação das regras e testes de aceitação.
+- **A integração deve ficar em fase de preparação até existir Firestore criado e regras publicadas no projeto Firebase.** Não foi executado teste real contra a base de dados da proprietária.

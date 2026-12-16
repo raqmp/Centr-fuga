@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // O protótipo sincroniza um documento por utilizador autenticado.
+    match /users/{userId}/appData/{documentId} {
+      allow get: if request.auth != null
+        && request.auth.uid == userId
+        && documentId == "prototype";
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && documentId == "prototype"
+        && request.resource.data.keys().hasOnly(["schema", "stateJson", "updatedAt"])
+        && request.resource.data.keys().hasAll(["schema", "stateJson", "updatedAt"])
+        && request.resource.data.schema == 1
+        && request.resource.data.stateJson is string
+        && request.resource.data.stateJson.size() <= 250000
+        && request.resource.data.updatedAt is timestamp;
+
+      // Sem permissão para listar ou apagar documentos.
+    }
+    // Todos os restantes caminhos são negados por omissão.
+  }
+}
