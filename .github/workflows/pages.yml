@@ -27,6 +27,7 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      # Cada publicação é uma execução nova para evitar artefactos duplicados em retries.
       - name: Preparar publicação apenas do protótipo
         run: |
           mkdir -p _site
