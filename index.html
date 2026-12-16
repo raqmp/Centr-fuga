@@ -370,9 +370,20 @@ try {
         'auth/unauthorized-domain':'Este domínio ainda não está autorizado no Firebase Authentication.',
         'auth/operation-not-allowed':'O início de sessão com Google não está ativado no Firebase.',
         'auth/network-request-failed':'Não foi possível contactar o Google. Verifica a ligação à internet.',
-        'auth/account-exists-with-different-credential':'Esta conta já está ligada a outro método de entrada.'
+        'auth/account-exists-with-different-credential':'Esta conta já está ligada a outro método de entrada.',
+        'auth/invalid-credential':'O Google recusou a credencial. Confirma o fornecedor Google e o cliente OAuth associados a este projeto Firebase.',
+        'auth/invalid-api-key':'A chave pública Firebase da aplicação não é válida para este projeto.',
+        'auth/configuration-not-found':'A configuração de autenticação não foi encontrada neste projeto Firebase.',
+        'auth/invalid-oauth-client-id':'O cliente OAuth Google não está configurado corretamente no Firebase.',
+        'auth/operation-not-supported-in-this-environment':'O navegador não permite a janela de autenticação neste contexto. Abre o site diretamente no navegador.',
+        'auth/invalid-auth-event':'Não foi possível concluir o retorno da autenticação Google. Verifica o cliente OAuth associado ao Firebase.',
+        'auth/argument-error':'Há um problema de configuração na autenticação Google.',
+        'auth/internal-error':'O Google devolveu um erro interno. Confirma que o cliente OAuth e o projeto Firebase são os mesmos.'
       };
-      authUI.error=messages[e.code]||'Não foi possível iniciar sessão. Verifica a configuração de Google no Firebase.';
+      // Apresentar um código de erro não sensível para diagnóstico, sem divulgar credenciais nem tokens.
+      const errorCode=typeof e?.code==='string'&&/^auth\/[a-z0-9-]+$/.test(e.code)?e.code:'auth/erro-desconhecido';
+      console.warn('Centrífuga — falha ao iniciar sessão:',errorCode);
+      authUI.error=(messages[errorCode]||'Não foi possível iniciar sessão com Google. Verifica se o domínio e o cliente OAuth pertencem a este projeto Firebase.')+' Código: '+errorCode+'.';
     }finally{authUI.busy=false;updateAuthPanel()}
   };
   authLogout=async()=>{
