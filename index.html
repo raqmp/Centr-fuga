@@ -173,7 +173,7 @@ function saveAccountState(){
   scheduleRemoteSave();
 }
 function scheduleRemoteSave(immediate=false){
-  if(!activeUid||!syncUI.ready||!syncUI.pending||!remoteSave)return;
+  if(!activeUid||!syncUI.ready||!syncUI.pending||!remoteSave||syncUI.saving)return;
   if(syncTimer)clearTimeout(syncTimer);
   const uid=activeUid,generation=syncRevision;
   syncTimer=setTimeout(async()=>{
@@ -188,14 +188,18 @@ function scheduleRemoteSave(immediate=false){
       await save;
       if(generation!==syncRevision||uid!==activeUid)return;
       if(revision===syncUI.revision){syncUI.pending=false;syncUI.status='Dados sincronizados'}
-      else{syncUI.status='A guardar alterações recentes…';scheduleRemoteSave()}
+      else{syncUI.status='A guardar alterações recentes…'}
       syncUI.error='';
     }catch(error){
       if(generation!==syncRevision||uid!==activeUid)return;
       syncUI.error=remoteErrorMessage(error);
       syncUI.status='Não foi possível sincronizar';syncUI.pending=true;
     }finally{
-      if(generation===syncRevision&&uid===activeUid){syncUI.saving=false;syncSavePromise=null;render()}
+      if(generation===syncRevision&&uid===activeUid){
+        syncUI.saving=false;syncSavePromise=null;
+        if(syncUI.pending&&!syncUI.error)scheduleRemoteSave();
+        render();
+      }
     }
   },immediate?0:850);
 }
