@@ -30,10 +30,22 @@ Não estão ainda implementadas integrações reais de mapas, identificação po
 - `docs/briefing.md` — transcrição textual do briefing fornecido para o projeto.
 - `CHANGELOG.md` — registo de versões e alterações.
 
+## Publicação no GitHub Pages
+
+Foi acrescentado um workflow em `.github/workflows/pages.yml` que publica **apenas** `index.html`, sem expor o diretório `docs/` no site.
+
+Para a publicação funcionar, em **Settings → Pages → Build and deployment**, seleciona **GitHub Actions**. O endereço previsto, **após uma execução de publicação bem-sucedida**, é: https://raqmp.github.io/Centr-fuga/.
+
+A inclusão do workflow **não confirma** que o GitHub Pages esteja ativado nem que o site já esteja acessível.
+
+## Materiais originais ainda por incorporar
+
+O projeto tem um arquivo de referência com **64 PNG** (`Centrifuga_imagens_PNG.zip`) e o ficheiro Word original (`Briefing Centrífuga Raquel Pascoal.docx`). A interface do GitHub utilizada para a importação não disponibilizou envio direto dos ficheiros binários a partir desta sessão: por isso, **não estão nesta versão do repositório**. As imagens não são dependências do `index.html`. O texto do briefing está disponível em `docs/briefing.md`, mas não preserva integralmente a formatação/imagens do Word.
+
 ## Desenvolvimento e fontes
 
 Projeto focado em Portugal e escrito em português europeu. Dados técnicos, tarifários, preços e percursos futuros deverão ser fundamentados em fontes portuguesas verificáveis; o projeto não deve inventar marcas, consumos, estabelecimentos ou preçários.
 
-**Estado:** protótipo demonstrativo. A validação visual completa e os testes de usabilidade permanecem pendentes.
+**Estado:** protótipo demonstrativo. Foi realizada uma verificação de sintaxe JavaScript e um teste automatizado de abertura e navegação pelas cinco secções em Chromium sem erros JavaScript observados; testes exaustivos de formulários, acessibilidade, dispositivos e usabilidade continuam pendentes.
 
 > A versão aqui publicada preserva o HTML consolidado. A inclusão no repositório, por si só, não transforma as funcionalidades demonstrativas em integrações reais.
