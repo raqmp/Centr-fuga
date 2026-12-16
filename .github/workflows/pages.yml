@@ -23,8 +23,10 @@ jobs:
     steps:
       - name: Obter código
         uses: actions/checkout@v4
-      - name: Configurar GitHub Pages
+      - name: Configurar ou ativar GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Preparar publicação apenas do protótipo
         run: |
           mkdir -p _site
