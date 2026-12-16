@@ -276,15 +276,13 @@ function mountSyncScreen(root){
 }
 function mountAccountBar(root){
   const frame=root.firstElementChild;if(!frame||frame.children.length<2)return;
-  // Nome integrado na linha original do título, sem criar uma barra adicional.
+  // Manter a marca «Centrífuga» sem o nome. Personalizar apenas o título principal.
   const header=frame.firstElementChild;
-  const headerTitle=header?.querySelector('span.text');
-  if(headerTitle){
-    const userName=(authUI.user.displayName||authUI.user.email||'Utilizador').trim();
-    headerTitle.textContent='Centrífuga – '+userName;
-    headerTitle.style.overflowWrap='anywhere';
-    headerTitle.style.lineHeight='1.3';
-  }
+  const fullName=(authUI.user.displayName||'').trim();
+  const fallback=(authUI.user.email||'').split('@')[0].trim();
+  const firstName=(fullName||fallback).split(/\s+/)[0]||'Utilizador';
+  const mainTitle=header?.querySelector('.title');
+  if(mainTitle)mainTitle.textContent='Olá, '+firstName;
   // Botão centrado após o conteúdo de qualquer um dos cinco separadores.
   const footer=makeAuthElement('footer','account-footer');
   const syncStatus=makeAuthElement('div','account-footer__message');syncStatus.id='centrifuga-sync-status';
