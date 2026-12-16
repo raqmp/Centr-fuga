@@ -18,9 +18,17 @@ O [protótipo interativo](index.html) contém cinco secções:
 
 ### Como consultar
 
-Abre o ficheiro `index.html` num navegador. O protótipo é uma demonstração estática e interativa, sem backend. Os valores do Resumo são **ilustrativos**, não despesas efetivamente apuradas.
+Abre o `index.html` através de um servidor HTTPS (por exemplo, o GitHub Pages ou a Vercel); o início de sessão Google requer um domínio autorizado e acesso à rede. O protótipo é uma demonstração estática e interativa, sem backend. Os valores do Resumo são **ilustrativos**, não despesas efetivamente apuradas.
 
 Não estão ainda implementadas integrações reais de mapas, identificação por fotografia, leitura de faturas ou códigos de barras, preços atuais de produtos e serviços, nem persistência completa entre sessões. Os campos não verificáveis são apresentados como pendentes de cálculo ou confirmação.
+
+## Acesso com conta Google (Firebase Authentication)
+
+O protótipo disponibiliza um painel «Continuar com Google», com apresentação da sessão e opção «Terminar sessão». O módulo utiliza o projeto Firebase `centrifuga-517912` configurado pela proprietária.
+
+**O estado do utilizador é gerido pelo Firebase, mas os dados de lavagens, máquinas e orçamento ainda não são associados a contas e não estão guardados numa base de dados.** O início de sessão real na Vercel precisa de ser verificado num navegador autorizado.
+
+Consulta [as instruções e limitações da autenticação](docs/firebase_auth.md).
 
 ## Organização
 
@@ -36,7 +44,7 @@ Foi acrescentado um workflow em `.github/workflows/pages.yml` que publica **apen
 
 Para a publicação funcionar, em **Settings → Pages → Build and deployment**, seleciona **GitHub Actions**. O endereço previsto, **após uma execução de publicação bem-sucedida**, é: https://raqmp.github.io/Centr-fuga/.
 
-**Estado verificado em 16-12-2026:** a publicação ainda não está ativa. A execução automática falhou porque o Pages ainda não está configurado e o GitHub recusou a tentativa de ativação através do token do workflow (`Resource not accessible by integration`). É necessário selecionar **GitHub Actions** nas definições do Pages e executar novamente o workflow. Consultar [a tarefa de publicação](https://github.com/raqmp/Centr-fuga/issues/3).
+**Publicação ativada em 16-12-2026**: o [workflow #6](https://github.com/raqmp/Centr-fuga/actions/runs/49793037934) foi concluído com sucesso. Novos commits em `main` acionam uma nova publicação.
 
 ## Materiais originais ainda por incorporar
 
