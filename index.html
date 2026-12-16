@@ -32,7 +32,7 @@ body:has(.login-page) #app{max-width:480px;margin:0 auto;padding:0 12px}
 .login-google:hover:not(:disabled){background:#3F6044}
 .login-google:disabled{opacity:.6;cursor:not-allowed}
 .login-google:focus-visible{outline:3px solid #547B52;outline-offset:3px}
-.login-google__symbol{background:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-family:Arial,sans-serif;font-weight:800;font-size:17px;color:#4285F4}
+.login-google__symbol{background:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;flex-shrink:0}.login-google__symbol svg{display:block;width:24px;height:24px}
 .login-status{min-height:28px;padding-top:12px;font-size:12px;line-height:1.45;color:#A8562A}
 .login-foot{text-align:center;color:#617662;font-size:12px;line-height:1.55;padding:0 18px}
 .account-panel{background:#F5F9EF;border-bottom:1px solid #DCE8D2;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -251,7 +251,9 @@ function mountLoginScreen(root){
   const card=makeAuthElement('section','login-card');
   card.append(makeAuthElement('span','login-kicker','A TUA ÁREA PESSOAL'),makeAuthElement('h1','','Bem-vindo à Centrífuga'),makeAuthElement('p','','Inicia sessão com Google para acederes à tua área e aos teus dados, no computador ou no telemóvel.'));
   const btn=makeAuthElement('button','login-google');btn.type='button';
-  const symbol=makeAuthElement('span','login-google__symbol','G');symbol.setAttribute('aria-hidden','true');
+  const symbol=makeAuthElement('span','login-google__symbol');symbol.setAttribute('aria-hidden','true');
+  // Logótipo G multicolorido, desenhado em SVG vetorial: nítido em todos os ecrãs.
+  symbol.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path fill="#4285F4" d="M21.35 11.1H12v3.8h5.35c-.23 1.22-.92 2.26-1.95 2.95v2.45h3.16c1.85-1.7 2.91-4.2 2.91-7.15 0-.69-.06-1.35-.12-2.05Z"/><path fill="#34A853" d="M12 22c2.64 0 4.85-.87 6.47-2.36l-3.16-2.45c-.87.58-1.98.93-3.31.93-2.55 0-4.71-1.72-5.48-4.03H3.26v2.52C4.87 19.81 8.16 22 12 22Z"/><path fill="#FBBC05" d="M6.52 14.09c-.2-.59-.31-1.22-.31-1.87s.11-1.28.31-1.87V7.83H3.26C2.59 9.16 2.21 10.64 2.21 12.22s.38 3.06 1.05 4.39l3.26-2.52Z"/><path fill="#EA4335" d="M12 6.31c1.44 0 2.73.5 3.75 1.48l2.81-2.81C16.85 3.37 14.64 2.44 12 2.44c-3.84 0-7.13 2.19-8.74 5.39l3.26 2.52C7.29 8.03 9.45 6.31 12 6.31Z"/></svg>';
   const label=makeAuthElement('span','',authUI.busy?'A iniciar sessão…':authUI.ready?'Continuar com Google':'A preparar o acesso…');
   btn.append(symbol,label);btn.disabled=!authUI.ready||authUI.busy;btn.onclick=()=>{if(authLogin)authLogin()};
   const status=makeAuthElement('div','login-status',authUI.error);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
