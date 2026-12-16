@@ -35,14 +35,14 @@ body:has(.login-page) #app{max-width:480px;margin:0 auto;padding:0 12px}
 .login-google__symbol{width:20px;height:20px;display:grid;place-items:center;flex-shrink:0}.login-google__symbol svg{display:block;width:20px;height:20px}
 .login-status{min-height:28px;padding-top:12px;font-size:12px;line-height:1.45;color:#A8562A}
 .login-foot{text-align:center;color:#617662;font-size:12px;line-height:1.55;padding:0 18px}
-.account-panel{background:#F5F9EF;border-bottom:1px solid #DCE8D2;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.account-panel__name{font-weight:700;font-size:12px;color:#304B38;overflow-wrap:anywhere;max-width:260px}
-.account-panel__note{font-size:10px;line-height:1.4;color:#617662}
-.account-panel__logout{border:1px solid #547B52;border-radius:999px;background:#fff;padding:6px 12px;font-size:11px;font-weight:700;color:#304B38;cursor:pointer}
+.account-footer{display:flex;flex-direction:column;align-items:center;gap:9px;padding:24px 12px 26px;background:#FAFAF5;border-top:1px solid #DCE8D2}
+.account-footer__message{max-width:360px;text-align:center;font-size:12px;line-height:1.4;color:#A34D35}
+.account-footer__message:empty{display:none}
+.account-panel__logout{border:1px solid #547B52;border-radius:999px;background:#fff;padding:10px 22px;min-height:40px;font-size:12px;font-weight:700;color:#304B38;cursor:pointer}
 .account-panel__logout:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:450px){body:has(.login-page) #app{padding:0 14px}.login-card{padding:26px 20px}.login-card h1{font-size:24px}.login-brand__name{font-size:24px}}
 
-.account-panel__retry{background:transparent;border:0;text-decoration:underline;padding:0;font:inherit;font-size:11px;color:#304B38;cursor:pointer;text-align:left}
+.account-panel__retry{background:transparent;border:0;text-decoration:underline;padding:0;font:inherit;font-size:11px;color:#304B38;cursor:pointer;text-align:center}
 .account-panel__retry[hidden]{display:none}
 </style><div id="app"></div><script>function view(){cursor=0;
 const [tab,setTab]=DIL.useState("Resumo")
@@ -213,9 +213,9 @@ function remoteErrorMessage(error){
 }
 function renderSyncInfo(){
   const node=document.getElementById('centrifuga-sync-status');if(!node)return;
-  node.textContent=syncUI.error||syncUI.status||'Dados associados à tua conta Google';
-  node.style.color=syncUI.error?'#A34D35':'#547B52';
-  const retry=document.getElementById('centrifuga-sync-retry');if(retry)retry.hidden=!(syncUI.pending&&!syncUI.saving);
+  // Estado normal de sincronização oculto. Alertas de erro continuam visíveis.
+  node.textContent=syncUI.error||'';
+  const retry=document.getElementById('centrifuga-sync-retry');if(retry)retry.hidden=!(syncUI.error&&syncUI.pending&&!syncUI.saving);
 }
 const DIL={useState(v){let i=cursor++;if(!(i in states))states[i]=v;return [states[i],x=>{if(!syncUI.ready)return;states[i]=typeof x==='function'?x(states[i]):x;saveAccountState();queueMicrotask(render)}]}};
 const sizes={'2xs':10,xs:12,sm:14,md:16,lg:20,xl:24,'2xl':30,'3xl':36};const rad={sm:5,md:8,lg:12,xl:16,'2xl':20,full:999};const len=v=>typeof v==='number'?v*4+'px':v;const icons={'washing-machine':'▣','clipboard-list':'▤','map-pin':'♧','user-round':'♙','leaf':'♧','calendar-days':'▦','chevron-down':'⌄','chevron-up':'⌃','chevron-left':'‹','chevron-right':'›','check':'✓','check-circle':'✓','circle':'○','circle-dot':'◉','plus':'+','pencil':'✎','camera':'▣','wallet':'▱','store':'⌂','map':'▧','info':'ⓘ','bookmark':'♧','search':'⌕','car-front':'▣','shield-check':'◇','lock-keyhole':'♙','banknote':'▱','refresh-cw':'↻'};
@@ -276,16 +276,24 @@ function mountSyncScreen(root){
 }
 function mountAccountBar(root){
   const frame=root.firstElementChild;if(!frame||frame.children.length<2)return;
-  const panel=makeAuthElement('section','account-panel');panel.setAttribute('aria-label','Conta Centrífuga');
-  const info=makeAuthElement('div','');
-  info.append(makeAuthElement('div','account-panel__name',authUI.user.displayName||authUI.user.email||'Conta Google'));
-  const syncStatus=makeAuthElement('div','account-panel__note');syncStatus.id='centrifuga-sync-status';
+  // Nome integrado na linha original do título, sem criar uma barra adicional.
+  const header=frame.firstElementChild;
+  const headerTitle=header?.querySelector('span.text');
+  if(headerTitle){
+    const userName=(authUI.user.displayName||authUI.user.email||'Utilizador').trim();
+    headerTitle.textContent='Centrífuga – '+userName;
+    headerTitle.style.overflowWrap='anywhere';
+    headerTitle.style.lineHeight='1.3';
+  }
+  // Botão centrado após o conteúdo de qualquer um dos cinco separadores.
+  const footer=makeAuthElement('footer','account-footer');
+  const syncStatus=makeAuthElement('div','account-footer__message');syncStatus.id='centrifuga-sync-status';
+  syncStatus.setAttribute('role','status');syncStatus.setAttribute('aria-live','polite');
   const retrySync=makeAuthElement('button','account-panel__retry','Repetir sincronização');retrySync.id='centrifuga-sync-retry';retrySync.type='button';
   retrySync.onclick=()=>{if(syncUI.pending&&!syncUI.saving)scheduleRemoteSave(true)};
-  info.append(syncStatus,retrySync);
   const logout=makeAuthElement('button','account-panel__logout',authUI.busy?'A terminar…':'Terminar sessão');logout.type='button';logout.disabled=authUI.busy;
   logout.onclick=()=>{if(authLogout)authLogout()};
-  panel.append(info,logout);frame.insertBefore(panel,frame.children[1]);renderSyncInfo();
+  footer.append(syncStatus,retrySync,logout);frame.append(footer);renderSyncInfo();
 }
 function updateAuthPanel(){render()}
 render();
