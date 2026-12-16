@@ -22,6 +22,16 @@ Abre o `index.html` através de um servidor HTTPS (por exemplo, o GitHub Pages o
 
 Não estão ainda implementadas integrações reais de mapas, identificação por fotografia, leitura de faturas ou códigos de barras, preços atuais de produtos e serviços, nem persistência completa entre sessões. Os campos não verificáveis são apresentados como pendentes de cálculo ou confirmação.
 
+## Entrada obrigatória com Google — versão do protótipo
+
+A aplicação apresenta agora **uma página inicial exclusiva de início de sessão**, com o botão «Continuar com Google». As cinco secções só são apresentadas **depois de o Firebase confirmar a autenticação**. Dentro da aplicação aparece o nome da conta e a opção «Terminar sessão»; sair volta à página inicial.
+
+Para preservar, de forma demonstrativa, os dados introduzidos na aplicação entre visitas neste mesmo navegador, o estado dos formulários e registos é guardado em `localStorage`, em chaves separadas pelo `uid` Firebase da conta Google. Ao mudar de conta, a app troca o conjunto de dados local correspondente; não mostra os dados da sessão anterior.
+
+**Limites importantes:** este armazenamento é apenas local ao navegador, não tem sincronização entre dispositivos, não constitui uma base de dados protegida nem garante privacidade dos dados contra outras pessoas com acesso ao mesmo perfil de navegador. Não introduzir informações sensíveis. Para dados privados reais por conta (e acessíveis em vários dispositivos), será necessário implementar Cloud Firestore com regras de segurança por `request.auth.uid` e configurar a base de dados no Firebase. As cifras ilustrativas do Resumo continuam demonstrativas.
+
+Validação: sintaxe dos scripts verificada com `node --check`, ecrã de acesso isolado testado num Chromium, entrada de teste simulada e verificação de alternância entre contas em memória/localStorage simulado. **O login Google real deverá ser verificado no domínio Vercel.**
+
 ## Acesso com conta Google (Firebase Authentication)
 
 O protótipo disponibiliza um painel «Continuar com Google», com apresentação da sessão e opção «Terminar sessão». O módulo utiliza o projeto Firebase `centrifuga-517912` configurado pela proprietária.

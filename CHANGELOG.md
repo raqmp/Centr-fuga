@@ -29,3 +29,11 @@
 - Preservados o código do protótipo consolidado, as cinco secções e os cálculos originais.
 - Documentação em `docs/firebase_auth.md` sobre configuração, funcionamento, limitações e testes ainda necessários.
 - **Nota:** autenticação não guarda automaticamente dados de lavagens nem cria uma base de dados. O fluxo real de login no domínio Vercel fica por testar.
+
+## 16-12-2026 — Ecrã de login independente e acesso por utilizador
+
+- Criada página inicial exclusiva de início de sessão com Google, antes das cinco secções da aplicação.
+- A aplicação só fica visível depois de o Firebase confirmar a autenticação; terminar sessão regressa ao login.
+- Adicionado armazenamento demonstrativo dos dados introduzidos em `localStorage`, separado pelo UID Firebase, no mesmo navegador, sem sincronização ou segurança de base de dados.
+- Mantidos a navegação, os cálculos e os cinco separadores originais.
+- Testado em Chromium com conta simulada e alternância de dados locais entre dois UIDs; início de sessão Google real ainda por verificar no domínio de produção.
