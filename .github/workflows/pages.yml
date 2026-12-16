@@ -37,6 +37,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Aguardar indexação do artefacto Pages
+        run: sleep 15
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
