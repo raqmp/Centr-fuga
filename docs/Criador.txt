@@ -1,0 +1,1056 @@
+Aqui está o **protótipo completo da Centrífuga**, com as cinco secções — Resumo, Máquina, Lavagens, Lavandarias e Perfil — e as atualizações aprovadas até agora.
+
+Mantive a última alteração na secção **Lavandarias**: os quatro títulos numerados têm o mesmo tamanho e peso de letra, enquanto a caixa «Resumo mensal da lavandaria» permanece sem número.
+
+Podes navegar entre as secções e interagir com os formulários e as caixas expansíveis.
+
+{@body const [tab,setTab]=DIL.useState("Resumo")}
+{@body const [month,setMonth]=DIL.useState(9)}
+{@body const [year,setYear]=DIL.useState(2025)}
+{@body const [monthOpen,setMonthOpen]=DIL.useState(false)}
+{@body const [tipsOpen,setTipsOpen]=DIL.useState(true)}
+{@body const [tip,setTip]=DIL.useState(-1)}
+{@body const [model,setModel]=DIL.useState("")}
+{@body const [program,setProgram]=DIL.useState("Eco")}
+{@body const [temp,setTemp]=DIL.useState("30 °C")}
+{@body const [advanced,setAdvanced]=DIL.useState(false)}
+{@body const [costConfig,setCostConfig]=DIL.useState(false)}
+{@body const [tariff,setTariff]=DIL.useState("")}
+{@body const [tariffMode,setTariffMode]=DIL.useState("")}
+{@body const [manualTariff,setManualTariff]=DIL.useState(false)}
+{@body const [energy,setEnergy]=DIL.useState("")}
+{@body const [water,setWater]=DIL.useState("")}
+{@body const [machineSaved,setMachineSaved]=DIL.useState(false)}
+{@body const [photoNotice,setPhotoNotice]=DIL.useState(false)}
+{@body const [invoiceNotice,setInvoiceNotice]=DIL.useState(false)}
+{@body const [records,setRecords]=DIL.useState([])}
+{@body const [register,setRegister]=DIL.useState(false)}
+{@body const [date,setDate]=DIL.useState("2026-10-20")}
+{@body const [rp,setRp]=DIL.useState("Eco")}
+{@body const [rt,setRt]=DIL.useState("30 °C")}
+{@body const [editWash,setEditWash]=DIL.useState(false)}
+{@body const [productsOpen,setProductsOpen]=DIL.useState(false)}
+{@body const [productType,setProductType]=DIL.useState("Detergente")}
+{@body const [productNames,setProductNames]=DIL.useState({Detergente:"",Amaciador:""})}
+{@body const [productPrices,setProductPrices]=DIL.useState({Detergente:"",Amaciador:""})}
+{@body const [productDetails,setProductDetails]=DIL.useState({Detergente:{format:"",quantity:"",dose:""},Amaciador:{format:"",quantity:"",dose:""}})}
+{@body const [editProduct,setEditProduct]=DIL.useState("")}
+{@body const [scan,setScan]=DIL.useState(false)}
+{@body const [estimate,setEstimate]=DIL.useState(false)}
+{@body const [supermarket,setSupermarket]=DIL.useState("")}
+{@body const [marketOpen,setMarketOpen]=DIL.useState(false)}
+{@body const [marketSearch,setMarketSearch]=DIL.useState("")}
+{@body const [method,setMethod]=DIL.useState(false)}
+{@body const [registerError,setRegisterError]=DIL.useState("")}
+{@body const [laundrySearch,setLaundrySearch]=DIL.useState("")}
+{@body const [laundrySelected,setLaundrySelected]=DIL.useState("")}
+{@body const [favorites,setFavorites]=DIL.useState([])}
+{@body const [favoriteMessage,setFavoriteMessage]=DIL.useState("")}
+{@body const [laundryMap,setLaundryMap]=DIL.useState(false)}
+{@body const [baseAddress,setBaseAddress]=DIL.useState("")}
+{@body const [editAddress,setEditAddress]=DIL.useState(false)}
+{@body const [tempAddress,setTempAddress]=DIL.useState("")}
+{@body const [servicePrice,setServicePrice]=DIL.useState("")}
+{@body const [visits,setVisits]=DIL.useState("4")}
+{@body const [travelIncluded,setTravelIncluded]=DIL.useState(false)}
+{@body const [budget,setBudget]=DIL.useState("")}
+{@body const [savedBudget,setSavedBudget]=DIL.useState(null)}
+{@body const [budgetError,setBudgetError]=DIL.useState("")}
+{@body const [incomeOpen,setIncomeOpen]=DIL.useState(false)}
+{@body const [income,setIncome]=DIL.useState("")}
+{@body const [savedIncome,setSavedIncome]=DIL.useState(null)}
+{@body const [incomeError,setIncomeError]=DIL.useState("")}
+{@body const [preferencesOpen,setPreferencesOpen]=DIL.useState(false)}
+{@body const [preference,setPreference]=DIL.useState("equilibrar")}
+{@body const [preferenceSaved,setPreferenceSaved]=DIL.useState(false)}
+{@body const [accuracyOpen,setAccuracyOpen]=DIL.useState(false)}
+{@body const [privacyOpen,setPrivacyOpen]=DIL.useState(false)}
+{@body const [address,setAddress]=DIL.useState("")}
+{@body const [profileMap,setProfileMap]=DIL.useState(false)}
+{@body const [vehicle,setVehicle]=DIL.useState("")}
+{@body const [fuel,setFuel]=DIL.useState("")}
+{@body const [consumption,setConsumption]=DIL.useState("")}
+{@body const [editFuelPrice,setEditFuelPrice]=DIL.useState(false)}
+{@body const [fuelPrice,setFuelPrice]=DIL.useState("")}
+{@body const [savedFuelPrice,setSavedFuelPrice]=DIL.useState(null)}
+{@body const [fuelPriceError,setFuelPriceError]=DIL.useState("")}
+{@body const [travelSaved,setTravelSaved]=DIL.useState(false)}
+{@body const months=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"]}
+{@body const supermarkets=["ALDI","Auchan","Continente","Intermarché","Lidl","Mercadona","Minipreço","Pingo Doce"]}
+{@body const positive=v=>{const s=String(v).trim();const n=Number(s.replace(",","."));return s!==""&&Number.isFinite(n)&&n>0?n:null}}
+{@body const money=n=>n.toLocaleString("pt-PT",{style:"currency",currency:"EUR"})}
+{@body const money3=n=>n.toLocaleString("pt-PT",{style:"currency",currency:"EUR",maximumFractionDigits:3})}
+{@body const productCost=t=>{const d=productDetails[t];const p=positive(productPrices[t]);const q=positive(d.quantity);const dose=positive(d.dose);return p!==null&&q!==null&&dose!==null?p*dose/q:null}}
+{@body const detergentCost=productCost("Detergente")}
+{@body const softenerCost=productCost("Amaciador")}
+{@body const totalProductCost=detergentCost!==null&&softenerCost!==null?detergentCost+softenerCost:null}
+{@body const activeProduct=productDetails[productType]}
+{@body const fieldLabels={format:"Formato / unidade",quantity:"Quantidade da embalagem",dose:"Dose por lavagem"}}
+{@body const serviceTotal=positive(servicePrice)!==null&&positive(visits)!==null?positive(servicePrice)*positive(visits):null}
+{@body const recordDates=records.map(r=>new Date(r.date+"T12:00:00").getTime()).filter(Number.isFinite)}
+{@body const frequency=recordDates.length>=2?records.length/Math.max(1,(Math.max(...recordDates)-Math.min(...recordDates))/(7*86400000)):null}
+{@body const projected=frequency===null?null:frequency*52/12}
+{@body const tips=[{title:"Poupa nas lavagens em casa",desc:"Descobre se outro programa ou produto pode reduzir o custo por ciclo.",action:"Ver oportunidades →",icon:"washing-machine",expanded:"Compara os programas e os produtos que utilizas para identificar a opção com menor custo por lavagem. Quando existirem dados suficientes, será apresentada a poupança estimada por ciclo e por mês.",foot:"Consulta os consumos e os preços registados na secção Máquina."},{title:"Casa ou lavandaria?",desc:"Compara o custo total, incluindo deslocação à lavandaria.",action:"Comparar custos →",icon:"store",expanded:"Compara o custo das lavagens em casa com o preço do serviço de lavandaria e a deslocação de ida e volta. A opção mais económica será identificada quando os custos estiverem confirmados.",foot:"Consulta os custos e o percurso na secção Lavandarias."},{title:"Mantém as despesas controladas",desc:"Acompanha a previsão mensal e identifica oportunidades para respeitar o orçamento.",action:"Ver orçamento →",icon:"wallet",expanded:"Acompanha o total previsto para o mês e compara-o com o orçamento definido. Com dados suficientes, serão destacadas medidas para reduzir despesas sem ultrapassar o limite mensal.",foot:"Consulta o orçamento na secção Perfil e orçamento."}]}
+<box theme="light" background="#FAFAF5" border={{size:1,color:"#DCE8D2"}} radius="2xl" clip gap={0}>
+  <box background="#304B38" padding={3} gap={3}>
+    <row align="center" gap={2}>
+      <box size="54px" radius="lg" clip>
+        <svg viewBox="0 0 64 64" width="54px" height="54px" fill="none">
+          <rect width="64" height="64" rx="12" fill="#C9DEAB"/>
+          <rect x="14" y="9" width="36" height="46" rx="3" stroke="#173E29" strokeWidth="3.3"/>
+          <path d="M14 23H50" stroke="#173E29" strokeWidth="3.3"/>
+          <circle cx="21" cy="16" r="2.3" fill="#173E29"/>
+          <circle cx="28" cy="16" r="2.3" fill="#173E29"/>
+          <circle cx="35" cy="16" r="2.3" fill="#173E29"/>
+          <rect x="39" y="13" width="8" height="6" rx="1" stroke="#173E29" strokeWidth="2.2"/>
+          <circle cx="32" cy="38" r="14" stroke="#173E29" strokeWidth="3.2"/>
+          <circle cx="32" cy="38" r="10.5" stroke="#173E29" strokeWidth="2.8"/>
+          <path d="M22 37C27 33 31 34 35 37C39 40 42 41 43 38" stroke="#173E29" strokeWidth="2.5" strokeLinecap="round"/>
+          <path d="M24 43C29 40 33 42 36 44C39 46 41 45 42 44" stroke="#173E29" strokeWidth="2.3" strokeLinecap="round"/>
+          <path d="M14 51H50" stroke="#173E29" strokeWidth="2.5"/>
+        </svg>
+      </box>
+      <box flex="1" gap={1}>
+        <text color="#FFFFFF" weight="semibold">Centrífuga</text>
+        <text color="#EAF2DE" size="2xs">Lava melhor. Gasta com consciência.</text>
+      </box>
+      <text color="#C9DEAB" size="2xs">Protótipo</text>
+    </row>
+    <box gap={1}>
+      <title color="#FFFFFF" size="lg">Cada lavagem conta.</title>
+      <text color="#EAF2DE" size="xs">Sabe quanto gastas a lavar roupa. Descobre onde podes poupar.</text>
+    </box>
+    <row align="center" gap={2}>
+      <icon name="leaf" color="#C9DEAB" size="xs"/>
+      <text color="#EAF2DE" size="xs">Uma visão mais clara das tuas despesas.</text>
+    </row>
+  </box>
+  <box background="#FFFFFF" padding={1}>
+    <grid columns={5} gap={1}>
+      <grid-item>
+        <pressable onClick={()=>setTab("Resumo")} background={tab==="Resumo"?"#304B38":"#FAFAF5"} border={{size:1,color:tab==="Resumo"?"#304B38":"#DCE8D2"}} radius="xl" height="58px" align="center" justify="center" gap={1}>
+          <box size="24px" align="center" justify="center">
+            <svg viewBox="0 0 48 48" width="19px" height="19px" fill="none" stroke={tab==="Resumo"?"#FFFFFF":"#547B52"} strokeWidth={3.8} strokeLinejoin="round">
+              <rect x="5" y="5" width="16" height="16" rx="2.5"/>
+              <rect x="27" y="5" width="16" height="10" rx="2.5"/>
+              <rect x="5" y="27" width="16" height="16" rx="2.5"/>
+              <rect x="27" y="21" width="16" height="22" rx="2.5"/>
+            </svg>
+          </box>
+          <text color={tab==="Resumo"?"#FFFFFF":"#304B38"} size="2xs" weight={tab==="Resumo"?"semibold":"normal"}>Resumo</text>
+        </pressable>
+      </grid-item>
+      {#each [{name:"Máquina",icon:"washing-machine"},{name:"Lavagens",icon:"clipboard-list"},{name:"Lavandarias",icon:"map-pin"},{name:"Perfil",icon:"user-round"}] as item}
+        <grid-item>
+          <pressable onClick={()=>setTab(item.name)} background={tab===item.name?"#304B38":"#FAFAF5"} border={{size:1,color:tab===item.name?"#304B38":"#DCE8D2"}} radius="xl" height="58px" align="center" justify="center" gap={1}>
+            <box size="24px" align="center" justify="center">
+              <icon name={item.icon} color={tab===item.name?"#FFFFFF":"#547B52"} size="lg"/>
+            </box>
+            <text color={tab===item.name?"#FFFFFF":"#304B38"} size="2xs" weight={tab===item.name?"semibold":"normal"}>{item.name}</text>
+          </pressable>
+        </grid-item>
+      {/each}
+    </grid>
+  </box>
+  {#if tab==="Resumo"}
+    <box padding={3} gap={3}>
+      <row align="center" justify="between">
+        <title color="#304B38" size="lg">Resumo</title>
+        <popover open={monthOpen}>
+          <popover-trigger onClick={()=>setMonthOpen(!monthOpen)}>
+            <row align="center" gap={1} background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="full" padding={{x:3,y:2}}>
+              <icon name="calendar-days" color="#547B52" size="xs"/>
+              <text color="#304B38" size="xs">{months[month]} {year}</text>
+              <icon name="chevron-down" color="#547B52" size="xs"/>
+            </row>
+          </popover-trigger>
+          <popover-content align="end">
+            <box width="200px" padding={2} gap={2}>
+              <row align="center" justify="between">
+                <pressable onClick={()=>setYear(year-1)} padding={2}><icon name="chevron-left" color="#547B52"/></pressable>
+                <text color="#304B38" weight="semibold">{year}</text>
+                <pressable onClick={()=>setYear(year+1)} padding={2}><icon name="chevron-right" color="#547B52"/></pressable>
+              </row>
+              <grid columns={3} gap={1}>
+                {#each months as m,i}
+                  <grid-item>
+                    <pressable onClick={()=>{setMonth(i);setMonthOpen(false)}} background={month===i?"#244A34":"#F2F5F1"} radius="lg" padding={3} align="center">
+                      <text color={month===i?"#FFFFFF":"#829487"} size="xs">{m}</text>
+                    </pressable>
+                  </grid-item>
+                {/each}
+              </grid>
+            </box>
+          </popover-content>
+        </popover>
+      </row>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <row justify="between" align="center">
+          <text color="#304B38" weight="semibold" size="sm">Despesa mensal</text>
+          <text color="#71806A" size="2xs">Dados ilustrativos</text>
+        </row>
+        <row align="end" gap={2}>
+          <title color="#304B38" size="2xl">42,80 €</title>
+          <text color="#71806A" size="xs">de 60,00 €</text>
+        </row>
+        <box background="#EAF2DE" height="10px" radius="full" clip>
+          <box background="#547B52" width="71.33%" height="10px" radius="full"/>
+        </box>
+        <row justify="between">
+          <text color="#547B52" size="xs">71% do orçamento</text>
+          <text color="#304B38" size="xs" weight="semibold">17,20 € disponíveis</text>
+        </row>
+      </box>
+      <grid columns={2} gap={2}>
+        <grid-item>
+          <box background="#EAF2DE" border={{size:1,color:"#C9DEAB"}} radius="xl" padding={3} gap={2}>
+            <icon name="house" color="#547B52"/>
+            <text color="#547B52" size="xs">Lavagens em casa</text>
+            <title color="#304B38" size="lg">27,80 €</title>
+          </box>
+        </grid-item>
+        <grid-item>
+          <box background="#FCE7D4" border={{size:1,color:"#F7B57F"}} radius="xl" padding={3} gap={2}>
+            <icon name="map-pin" color="#C77A43"/>
+            <text color="#9C5629" size="xs">Lavandaria e deslocações</text>
+            <title color="#9C5629" size="lg">15,00 €</title>
+          </box>
+        </grid-item>
+      </grid>
+      <pressable onClick={()=>setTipsOpen(!tipsOpen)} padding={1}>
+        <row align="center" justify="between">
+          <text color="#304B38" weight="medium">Onde podes poupar?</text>
+          <icon name={tipsOpen?"chevron-up":"chevron-down"} color="#547B52"/>
+        </row>
+      </pressable>
+      {#if tipsOpen}
+        <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={2} gap={1}>
+          {#each tips as t,i}
+            {#if i>0}<divider color="#E0E6DD"/>{/if}
+            {#if tip===i}
+              <box background="#244A34" radius="lg" padding={3} gap={3}>
+                <pressable onClick={()=>setTip(-1)}>
+                  <row align="center" gap={2}>
+                    <icon name={t.icon} color="#FFFFFF"/>
+                    <box flex="1"><text color="#FFFFFF" weight="semibold" size="sm">{t.title}</text></box>
+                    <icon name="rotate-ccw" color="#FFFFFF"/>
+                  </row>
+                </pressable>
+                <text color="#FFFFFF" size="sm">{t.expanded}</text>
+                <box background="#355E44" radius="lg" padding={2}>
+                  <text color="#EAF2DE" size="xs">{t.foot}</text>
+                </box>
+              </box>
+            {:else}
+              <pressable onClick={()=>setTip(i)} padding={3}>
+                <row align="start" gap={3}>
+                  <box background={i===1?"#FCE7D4":"#EAF2DE"} radius="lg" padding={2}>
+                    <icon name={t.icon} color={i===1?"#C77A43":"#547B52"}/>
+                  </box>
+                  <box flex="1" gap={2}>
+                    <text color="#304B38" weight="medium" size="sm">{t.title}</text>
+                    <text color="#71806A" size="xs">{t.desc}</text>
+                    <text color="#398363" size="xs" weight="medium">{t.action}</text>
+                  </box>
+                </row>
+              </pressable>
+            {/if}
+          {/each}
+        </box>
+      {/if}
+      <text color="#71806A" size="xs">Os valores apresentados nesta secção são ilustrativos e não representam despesas reais registadas.</text>
+    </box>
+  {:else if tab==="Máquina"}
+    <box background="#F6F5EE" padding={2} gap={3}>
+      <title color="#304B38" size="md">Máquina</title>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <row align="start" gap={2}>
+          <box flex="1" gap={1}>
+            <text color="#304B38" weight="semibold">A tua máquina</text>
+            <text color="#71806A" size="xs">Configura uma vez. Atualiza quando precisares.</text>
+          </box>
+          <icon name="washing-machine" color="#304B38"/>
+        </row>
+        <box gap={2}>
+          <row align="center" justify="between">
+            <row align="center" gap={2}>
+              <icon name="search" color="#547B52" size="xs"/>
+              <text color="#304B38" size="sm" weight="medium">Identifica a tua máquina</text>
+            </row>
+            <pressable onClick={()=>setPhotoNotice(!photoNotice)} border={{size:1,color:"#DCE8D2"}} radius="full" padding={{x:3,y:2}}>
+              <row align="center" gap={1}>
+                <icon name="camera" color="#71806A" size="xs"/>
+                <text color="#71806A" size="xs">Fotografia</text>
+              </row>
+            </pressable>
+          </row>
+          <input value={model} onChange={v=>{setModel(v);setMachineSaved(false)}} placeholder="Marca e modelo" pill/>
+          <text color="#71806A" size="xs">Introduz o modelo manualmente ou utiliza a fotografia. Se não souberes a referência, podes continuar a configuração.</text>
+          {#if photoNotice}<text color="#547B52" size="xs">A identificação através de fotografia ainda precisa de implementação.</text>{/if}
+        </box>
+        <divider color="#DCE8D2"/>
+        <box gap={3}>
+          <text color="#304B38" size="sm" weight="medium">Como costumas lavar?</text>
+          <text color="#71806A" size="xs">Programa habitual</text>
+          {#each ["Eco","Algodão","Sintéticos","Rápido","Outro / Não sei"] as p}
+            <pressable onClick={()=>{setProgram(p);setMachineSaved(false)}}>
+              <row align="center" gap={3}>
+                <box size="24px" radius="full" border={{size:1,color:program===p?"#111111":"#D7DCD6"}} background={program===p?"#111111":"#FFFFFF"} align="center" justify="center">
+                  {#if program===p}<box size="8px" radius="full" background="#FFFFFF"/>{/if}
+                </box>
+                <text color="#171917">{p}</text>
+              </row>
+            </pressable>
+          {/each}
+          <text color="#71806A" size="xs">Temperatura habitual</text>
+          <row gap={2} wrap="wrap">
+            {#each ["20 °C","30 °C","40 °C","60 °C","Não sei"] as t}
+              <pressable onClick={()=>{setTemp(t);setMachineSaved(false)}} background={temp===t?"#E3EBDF":"#FFFFFF"} border={{size:1,color:temp===t?"#398363":"#DCE8D2"}} radius="xl" padding={3}>
+                <row align="center" gap={1}>
+                  <icon name={temp===t?"circle-dot":"circle"} color={temp===t?"#244A34":"#A4B0A4"} size="xs"/>
+                  <text color="#304B38" size="sm">{t}</text>
+                </row>
+              </pressable>
+            {/each}
+          </row>
+          <text color="#71806A" size="xs">Se a temperatura depender do programa, a aplicação deve adaptar as opções.</text>
+        </box>
+        <box border={{size:1,color:"#DCE8D2"}} radius="xl" clip gap={0}>
+          <pressable onClick={()=>setAdvanced(!advanced)} padding={3}>
+            <row align="center" gap={2}>
+              <icon name="sliders-horizontal" color="#547B52"/>
+              <box flex="1" gap={1}>
+                <text color="#304B38" weight="semibold" size="sm">Custos e dados avançados</text>
+                <text color="#71806A" size="xs">Consumos e tarifários para calcular os custos das tuas lavagens.</text>
+              </box>
+              <icon name={advanced?"chevron-up":"chevron-down"} color="#304B38"/>
+            </row>
+          </pressable>
+          {#if advanced}
+            <divider color="#DCE8D2" spacing={0}/>
+            <box padding={3} gap={3}>
+              <box gap={1}>
+                <title color="#304B38" size="md">Custos da tua máquina</title>
+                <text color="#71806A" size="sm">Calculados a partir dos dados disponíveis.</text>
+              </box>
+              <row justify="between">
+                <text color="#71806A" size="sm">Marca e modelo</text>
+                <text color="#547B52" size="sm">{model||"Não identificado"}</text>
+              </row>
+              <grid columns={2} gap={2}>
+                {#each [{label:"Eletricidade",icon:"zap"},{label:"Água",icon:"droplets"}] as item}
+                  <grid-item>
+                    <box background="#F0F3EC" radius="xl" padding={3} gap={2}>
+                      <row gap={1} align="center">
+                        <icon name={item.icon} color="#547B52" size="xs"/>
+                        <text color="#547B52" size="xs">{item.label}</text>
+                      </row>
+                      <title color="#304B38" size="md">A calcular</title>
+                      <text color="#71806A" size="xs">€/ciclo</text>
+                    </box>
+                  </grid-item>
+                {/each}
+              </grid>
+              <box background="#F8F8F3" radius="lg" padding={3} gap={2}>
+                <row gap={2} align="center">
+                  <icon name="info" color="#304B38"/>
+                  <text color="#304B38" weight="medium" size="sm">Precisão dos cálculos</text>
+                </row>
+                <text color="#71806A" size="sm">Os consumos dependem do modelo e do programa. Os preços dependem dos contratos e tarifários aplicáveis. Os resultados só são apresentados quando existem dados suficientes.</text>
+              </box>
+              <pressable onClick={()=>setCostConfig(!costConfig)} background="#EDF3E9" radius="lg" padding={3}>
+                <row align="center" justify="between">
+                  <text color="#365C41" weight="semibold" size="sm">Configurar custos</text>
+                  <icon name={costConfig?"chevron-up":"chevron-down"} color="#365C41"/>
+                </row>
+              </pressable>
+              {#if costConfig}
+                <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+                  <row align="center" gap={2}>
+                    <icon name="house" color="#365C41"/>
+                    <box flex="1" gap={1}>
+                      <text color="#304B38" weight="semibold">Tarifários da tua casa</text>
+                      <text color="#71806A" size="xs">Configura uma vez para calcular os custos das tuas lavagens.</text>
+                    </box>
+                    {#if tariff}
+                      <pressable onClick={()=>{setTariff("");setTariffMode("")}} padding={2}><icon name="rotate-ccw" color="#71806A"/></pressable>
+                    {/if}
+                  </row>
+                  {#if !tariff}
+                    <box background="#FBFCF9" border={{size:1,color:"#DCE8D2"}} radius="lg" padding={2} gap={1}>
+                      <pressable onClick={()=>{setTariff("Eletricidade");setTariffMode("")}} padding={2}>
+                        <row align="center" gap={2}>
+                          <icon name="zap" color="#547B52"/>
+                          <box flex="1" gap={1}>
+                            <text color="#304B38" size="sm" weight="medium">Eletricidade</text>
+                            <text color="#71806A" size="xs">{positive(energy)===null?"Tarifário por identificar":"Preço introduzido manualmente"}</text>
+                          </box>
+                          <icon name="chevron-right" color="#71806A"/>
+                        </row>
+                      </pressable>
+                      <divider color="#DCE8D2"/>
+                      <pressable onClick={()=>{setTariff("Água");setTariffMode("")}} padding={2}>
+                        <row align="center" gap={2}>
+                          <icon name="droplets" color="#547B52"/>
+                          <box flex="1" gap={1}>
+                            <text color="#304B38" size="sm" weight="medium">Água</text>
+                            <text color="#71806A" size="xs">{positive(water)===null?"Entidade gestora por identificar":"Preço introduzido manualmente"}</text>
+                          </box>
+                          <icon name="chevron-right" color="#71806A"/>
+                        </row>
+                      </pressable>
+                    </box>
+                    <box gap={2}>
+                      <text color="#304B38" size="sm" weight="medium">Preencher a partir das faturas</text>
+                      <text color="#71806A" size="sm">Fotografa ou importa as faturas de eletricidade e água. A Centrífuga deverá identificar os dados disponíveis e pedir-te confirmação.</text>
+                      <button block color="primary" onClick={()=>setInvoiceNotice(!invoiceNotice)}><icon name="camera" inline size="sm"/> Ler fatura</button>
+                      <text color="#71806A" size="xs">Funcionalidade proposta, ainda dependente de implementação.</text>
+                      {#if invoiceNotice}<text color="#547B52" size="xs">A leitura de faturas ainda não está disponível nesta demonstração.</text>{/if}
+                    </box>
+                    <pressable onClick={()=>setManualTariff(!manualTariff)} padding={2}>
+                      <row justify="center" gap={2} align="center">
+                        <text color="#547B52" size="sm">Ou configurar manualmente</text>
+                        <icon name={manualTariff?"chevron-down":"chevron-right"} color="#547B52" size="sm"/>
+                      </row>
+                    </pressable>
+                    {#if manualTariff}
+                      <box background="#F7F9F5" radius="lg" padding={3} gap={2}>
+                        <label>Preço da eletricidade (€/kWh)</label>
+                        <input value={energy} onChange={setEnergy} placeholder="Introduz o preço do teu tarifário"/>
+                        <label>Preço da água (€/m³)</label>
+                        <input value={water} onChange={setWater} placeholder="Introduz o preço do teu tarifário"/>
+                        <text color="#71806A" size="xs">Os consumos por programa e os dados técnicos da máquina necessitam de confirmação para calcular o custo por lavagem.</text>
+                      </box>
+                    {/if}
+                  {:else}
+                    <text color="#304B38" weight="semibold">{tariff}</text>
+                    <text color="#71806A" size="xs">Escolhe como queres configurar o tarifário.</text>
+                    {#each [{name:"Ler a fatura",desc:"Identificar e confirmar dados. Recomendado.",mode:"fatura",icon:"file-up"},{name:"Configuração assistida",desc:"Introduzir os dados do contrato ou da fatura.",mode:"assistida",icon:"sliders-horizontal"}] as option}
+                      <pressable onClick={()=>setTariffMode(tariffMode===option.mode?"":option.mode)} background="#F0F3EC" radius="xl" padding={3}>
+                        <row align="center" gap={2}>
+                          <icon name={option.icon} color="#398363"/>
+                          <box flex="1" gap={1}>
+                            <text color="#304B38" size="sm" weight="medium">{option.name}</text>
+                            <text color="#71806A" size="xs">{option.desc}</text>
+                          </box>
+                          <icon name="chevron-right" color="#547B52"/>
+                        </row>
+                      </pressable>
+                    {/each}
+                    {#if tariffMode==="fatura"}
+                      <box background="#F7F9F5" radius="lg" padding={3} gap={2}>
+                        <text color="#71806A" size="xs">A leitura automática e a importação de faturas ainda dependem de implementação.</text>
+                        <button block color="primary" onClick={()=>setInvoiceNotice(!invoiceNotice)}>Ler fatura</button>
+                        {#if invoiceNotice}<text color="#547B52" size="xs">Funcionalidade ainda não disponível.</text>{/if}
+                      </box>
+                    {:else if tariffMode==="assistida"}
+                      <box background="#F7F9F5" radius="lg" padding={3} gap={2}>
+                        <label>{tariff==="Eletricidade"?"Preço da eletricidade (€/kWh)":"Preço da água (€/m³)"}</label>
+                        {#if tariff==="Eletricidade"}
+                          <input value={energy} onChange={setEnergy} placeholder="Introduz o preço do teu tarifário"/>
+                        {:else}
+                          <input value={water} onChange={setWater} placeholder="Introduz o preço do teu tarifário"/>
+                        {/if}
+                        <text color="#71806A" size="xs">O valor introduzido deve ser confirmado no contrato ou na fatura.</text>
+                      </box>
+                    {/if}
+                  {/if}
+                </box>
+              {/if}
+            </box>
+          {/if}
+        </box>
+        <button block color="primary" onClick={()=>setMachineSaved(true)}>Guardar configuração</button>
+        {#if machineSaved}
+          <row gap={2} align="center">
+            <icon name="check-circle-2" color="#547B52"/>
+            <text color="#304B38" size="xs">Configuração guardada nesta demonstração.</text>
+          </row>
+        {/if}
+        <text color="#71806A" size="xs">A configuração mantém-se durante esta demonstração. A identificação automática, a leitura de fotografias e faturas e a persistência entre sessões ainda precisam de implementação.</text>
+      </box>
+    </box>
+  {:else if tab==="Lavagens"}
+    <box background="#F6F5EE" padding={2} gap={3}>
+      <box gap={1}>
+        <title color="#304B38" size="lg">As tuas lavagens</title>
+        <text color="#71806A" size="sm">Regista os teus ciclos e acompanha os teus hábitos.</text>
+      </box>
+      <grid columns={2} gap={2}>
+        <grid-item>
+          <box background="#EAF2DE" border={{size:1,color:"#C9DEAB"}} radius="xl" padding={3} gap={3}>
+            <icon name="clipboard-list" color="#547B52"/>
+            <text color="#547B52" size="xs">Ciclos registados</text>
+            <title color="#304B38" size="xl">{records.length}</title>
+            <text color="#547B52" size="xs">Lavagens registadas</text>
+          </box>
+        </grid-item>
+        <grid-item>
+          <box background="#FCE7D4" border={{size:1,color:"#F7B57F"}} radius="xl" padding={3} gap={3}>
+            <icon name="refresh-cw" color="#C77A43"/>
+            <text color="#9C5629" size="xs">Frequência semanal</text>
+            <title color="#9C5629" size="xl">{frequency===null?"—":frequency.toLocaleString("pt-PT",{maximumFractionDigits:1})}</title>
+            <text color="#9C5629" size="xs">Média automática</text>
+          </box>
+        </grid-item>
+      </grid>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={2}>
+        <button block color="primary" onClick={()=>{setRp(program);setRt(temp);setRegister(!register)}}><icon name="plus" inline size="sm"/> Registar uma lavagem</button>
+      </box>
+      {#if register}
+        <box background="#FFFFFF" border={{size:1,color:"#C9DEAB"}} radius="2xl" padding={3} gap={3}>
+          <row align="start" gap={2}>
+            <box flex="1" gap={1}>
+              <title color="#304B38" size="lg">Registar uma lavagem</title>
+              <text color="#71806A" size="xs">Adiciona os detalhes deste ciclo.</text>
+            </box>
+            <pressable onClick={()=>{setRegister(false);setRegisterError("")}} padding={1}><icon name="x" color="#71806A"/></pressable>
+          </row>
+          <box gap={2}>
+            <text color="#71806A" size="sm" weight="medium">Data da lavagem</text>
+            <date-picker block value={date} onChange={setDate} size="lg"/>
+          </box>
+          <divider color="#E0E6DD"/>
+          <box gap={3}>
+            <row align="center" gap={2}>
+              <box flex="1" gap={1}>
+                <text color="#304B38" weight="semibold">Configuração da lavagem</text>
+                <text color="#71806A" size="xs">Valores habituais da tua máquina.</text>
+              </box>
+              <pressable onClick={()=>setEditWash(!editWash)} border={{size:1,color:"#DCE8D2"}} radius="full" padding={{x:3,y:2}}>
+                <row align="center" gap={1}>
+                  <icon name="pencil" color="#71806A" size="xs"/>
+                  <text color="#71806A" size="xs">Editar</text>
+                </row>
+              </pressable>
+            </row>
+            {#if editWash}
+              <label>Programa</label>
+              <select block value={rp} onChange={setRp} options={["Eco","Algodão","Sintéticos","Rápido","Outro / Não sei"].map(v=>({value:v,label:v}))}/>
+              <label>Temperatura</label>
+              <row gap={2} wrap="wrap">
+                {#each ["20 °C","30 °C","40 °C","60 °C","Não sei"] as t}
+                  <pressable onClick={()=>setRt(t)} background={rt===t?"#E3EBDF":"#FFFFFF"} border={{size:1,color:rt===t?"#398363":"#DCE8D2"}} radius="lg" padding={2}>
+                    <text color="#304B38" size="xs">{t}</text>
+                  </pressable>
+                {/each}
+              </row>
+              <pressable onClick={()=>setEditWash(false)} padding={1}><text color="#398363" size="xs" weight="medium">Concluir edição</text></pressable>
+            {:else}
+              <row justify="between">
+                <text color="#71806A" size="sm">Programa</text>
+                <text color="#304B38" size="sm" weight="medium">{rp}</text>
+              </row>
+              <row justify="between">
+                <text color="#71806A" size="sm">Temperatura</text>
+                <text color="#304B38" size="sm" weight="medium">{rt}</text>
+              </row>
+            {/if}
+          </box>
+          <box background="#F0F3EC" radius="xl" padding={3} gap={3}>
+            <row justify="between" gap={2}>
+              <text color="#304B38" size="sm" weight="medium">Custo por ciclo estimado</text>
+              <text color="#365C41" size="sm" weight="semibold">Por calcular</text>
+            </row>
+            <text color="#71806A" size="xs">O custo depende do programa, da temperatura, dos consumos verificados da máquina e dos tarifários configurados. Não são atribuídos valores fictícios.</text>
+          </box>
+          <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+            <pressable onClick={()=>setProductsOpen(!productsOpen)}>
+              <row align="center" gap={2}>
+                <box flex="1" gap={1}>
+                  <text color="#304B38" size="sm" weight="semibold">Os teus produtos</text>
+                  <text color="#71806A" size="xs">Escolhe o que utilizas. Nós ajudamos com os cálculos.</text>
+                </box>
+                <icon name={productsOpen?"chevron-up":"chevron-down"} color="#547B52"/>
+              </row>
+            </pressable>
+            {#if productsOpen}
+              <box gap={3}>
+                <row gap={1} align="center">
+                  {#each ["Detergente","Amaciador"] as item}
+                    <pressable onClick={()=>{setProductType(item);setEditProduct("");setScan(false);setEstimate(false)}} background={productType===item?"#F2F3F2":"#FFFFFF"} radius="full" padding={{x:3,y:2}}>
+                      <text color={productType===item?"#171917":"#89908A"} size="sm" weight={productType===item?"medium":"semibold"}>{item}</text>
+                    </pressable>
+                  {/each}
+                </row>
+                <box gap={2}>
+                  <text color="#657166" size="sm" weight="medium">{productType} habitual</text>
+                  <input value={productNames[productType]} onChange={v=>setProductNames({...productNames,[productType]:v})} placeholder={"Nome do "+productType.toLowerCase()} pill size="lg"/>
+                  <row align="center" gap={2} wrap="wrap">
+                    <pressable onClick={()=>setScan(!scan)} background="#F4F8F0" border={{size:1,color:"#DCE2DA"}} radius="full" padding={{x:3,y:2}}>
+                      <row align="center" gap={2}>
+                        <icon name="scan-barcode" color="#315B3F" size="sm"/>
+                        <text color="#304B38" size="sm" weight="semibold">Ler código</text>
+                      </row>
+                    </pressable>
+                    <text color="#71806A" size="xs">Identificação demonstrativa</text>
+                  </row>
+                  {#if scan}
+                    <text color="#71806A" size="xs">A leitura de códigos de barras ainda depende de implementação e de uma base de dados de produtos verificada.</text>
+                  {/if}
+                </box>
+                <box border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+                  <row align="center" gap={2}>
+                    <icon name="package" color="#398363" size="sm"/>
+                    <box flex="1" gap={1}>
+                      <text color="#304B38" size="sm" weight="semibold">Dados do produto</text>
+                      <text color="#71806A" size="xs">Preenchidos automaticamente quando disponíveis.</text>
+                    </box>
+                  </row>
+                  {#each ["format","quantity","dose"] as field,i}
+                    {#if i>0}<divider color="#E0E6DD" spacing={1}/>{/if}
+                    <box gap={3} padding={{y:1}}>
+                      <text color="#71806A" size="xs">{fieldLabels[field]}</text>
+                      {#if editProduct===field}
+                        <row align="center" gap={2}>
+                          <box flex="1">
+                            <input value={activeProduct[field]} onChange={v=>setProductDetails({...productDetails,[productType]:{...activeProduct,[field]:v}})} placeholder={field==="format"?"Ex.: ml, L, g ou kg":field==="quantity"?"Quantidade numérica":"Dose numérica por lavagem"}/>
+                          </box>
+                          <pressable onClick={()=>setEditProduct("")} padding={2}><icon name="check" color="#398363"/></pressable>
+                        </row>
+                      {:else}
+                        <row align="center" justify="between">
+                          <text color="#304B38" size="sm" weight="medium">{activeProduct[field]||(field==="format"?"Por identificar":"Por confirmar")}</text>
+                          <pressable onClick={()=>setEditProduct(field)} padding={1}><icon name="pencil" color="#547B52" size="xs"/></pressable>
+                        </row>
+                      {/if}
+                    </box>
+                  {/each}
+                  <text color="#71806A" size="xs">Toca num lápis para corrigir um dado e confirma a alteração no próprio cartão.</text>
+                </box>
+                <box gap={2}>
+                  <text color="#657166" size="sm" weight="medium">Preço pago pela embalagem (€)</text>
+                  <input value={productPrices[productType]} onChange={v=>setProductPrices({...productPrices,[productType]:v})} placeholder="Confirmar preço pago" pill size="lg"/>
+                </box>
+                <box background="#EDF2E9" radius="xl" padding={3}>
+                  <pressable onClick={()=>setEstimate(!estimate)}>
+                    <row align="center" gap={3}>
+                      <icon name="store" color="#315B3F" size="lg"/>
+                      <box flex="1" gap={1}>
+                        <text color="#315B3F" weight="semibold">Não sabes quanto pagaste?</text>
+                        <text color="#71806A" size="sm">Estimar preço pelo supermercado</text>
+                      </box>
+                      <icon name={estimate?"chevron-up":"chevron-down"} color="#315B3F"/>
+                    </row>
+                  </pressable>
+                </box>
+                {#if estimate}
+                  <box gap={3}>
+                    <box gap={2}>
+                      <text color="#626262" weight="semibold" size="sm">Onde compraste o produto?</text>
+                      <pressable onClick={()=>setMarketOpen(!marketOpen)} border={{size:1,color:"#D9DED8"}} background="#FFFFFF" radius="full" padding={{x:3,y:3}}>
+                        <row align="center" gap={2}>
+                          <box flex="1"><text color={supermarket?"#304B38":"#929292"}>{supermarket||"Seleciona o supermercado"}</text></box>
+                          <icon name={marketOpen?"chevron-up":"chevron-down"} color="#71806A"/>
+                        </row>
+                      </pressable>
+                      {#if marketOpen}
+                        <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={2} gap={2}>
+                          <input value={marketSearch} onChange={setMarketSearch} placeholder="Pesquisar supermercado"/>
+                          <box maxHeight="240px" scrollable gap={0}>
+                            {#each supermarkets.filter(m=>m.toLocaleLowerCase("pt-PT").includes(marketSearch.toLocaleLowerCase("pt-PT"))) as m,i}
+                              {#if i>0}<divider color="#EDF0EA" spacing={0}/>{/if}
+                              <pressable onClick={()=>{setSupermarket(m);setMarketOpen(false);setMarketSearch("")}} padding={3}>
+                                <row align="center">
+                                  <box flex="1"><text color="#304B38" size="sm" weight={supermarket===m?"semibold":"normal"}>{m}</text></box>
+                                  {#if supermarket===m}<icon name="check" color="#398363" size="sm"/>{/if}
+                                </row>
+                              </pressable>
+                            {/each}
+                            {#if supermarkets.filter(m=>m.toLocaleLowerCase("pt-PT").includes(marketSearch.toLocaleLowerCase("pt-PT"))).length===0}
+                              <text color="#71806A" size="xs">Nenhum supermercado encontrado.</text>
+                            {/if}
+                          </box>
+                        </box>
+                      {/if}
+                    </box>
+                    <box background="#F8F8F4" radius="xl" padding={3} gap={2}>
+                      <row align="start" gap={3}>
+                        <icon name="info" color="#A77A3C" size="sm"/>
+                        <box flex="1" gap={2}>
+                          <text color="#304B38" weight="semibold">Preço indicativo, não é o preço pago</text>
+                          <text color="#71806A" size="sm">A média deverá ser calculada a partir de preços verificados do produto e da embalagem no supermercado selecionado.</text>
+                          <text color="#71806A" size="sm">Não inclui descontos, promoções ou outras condições especiais que possam ter existido no momento da compra.</text>
+                        </box>
+                      </row>
+                    </box>
+                    <box background="#F2F2F2" radius="full" padding={3} align="center">
+                      <row align="center" gap={2}>
+                        <icon name="calculator" color="#999999" size="sm"/>
+                        <text color="#999999" weight="semibold">Calcular preço médio</text>
+                      </row>
+                    </box>
+                  </box>
+                {/if}
+                <pressable onClick={()=>setMethod(!method)} padding={{x:1,y:2}}>
+                  <row align="center" gap={2}>
+                    <icon name="info" color="#547B52" size="xs"/>
+                    <text color="#547B52" size="xs">Como será calculada a média?</text>
+                    <icon name={method?"chevron-up":"chevron-down"} color="#547B52" size="xs"/>
+                  </row>
+                </pressable>
+                {#if method}
+                  <text color="#71806A" size="xs">O custo por lavagem é calculado a partir do preço da embalagem, da quantidade disponível e da dose utilizada. É necessário que as unidades sejam compatíveis e que os valores estejam confirmados.</text>
+                {/if}
+                <box background="#F0F3EC" radius="xl" padding={3} gap={3}>
+                  <text color="#304B38" size="sm" weight="medium">Custo dos produtos por lavagem</text>
+                  <row justify="between">
+                    <text color="#71806A" size="xs">Detergente</text>
+                    <text color="#365C41" size="xs">{detergentCost===null?"Por calcular":money3(detergentCost)}</text>
+                  </row>
+                  <row justify="between">
+                    <text color="#71806A" size="xs">Amaciador</text>
+                    <text color="#365C41" size="xs">{softenerCost===null?"Por calcular":money3(softenerCost)}</text>
+                  </row>
+                  <divider color="#DCE8D2"/>
+                  <row justify="between">
+                    <text color="#304B38" size="sm" weight="medium">Total por lavagem</text>
+                    <text color="#365C41" size="sm" weight="medium">{totalProductCost===null?"Por calcular":money3(totalProductCost)}</text>
+                  </row>
+                </box>
+              </box>
+            {/if}
+          </box>
+          {#if registerError}<text color="#A44836" size="xs">{registerError}</text>{/if}
+          <button block color="primary" onClick={()=>{if(!date){setRegisterError("Seleciona uma data válida.");return}setRecords([...records,{date,program:rp,temperature:rt,cost:null,products:{names:{...productNames},prices:{...productPrices},details:{Detergente:{...productDetails.Detergente},Amaciador:{...productDetails.Amaciador}}}}]);setRegister(false);setRegisterError("");setEditWash(false)}}><icon name="check" inline size="sm"/> Guardar lavagem</button>
+          <text color="#71806A" size="xs">Os produtos são opcionais. Os valores desconhecidos não são considerados zero.</text>
+        </box>
+      {/if}
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={4}>
+        <row justify="between" align="center">
+          <text color="#304B38" weight="semibold">Estimativa mensal</text>
+          <pressable onClick={()=>setTab("Resumo")}>
+            <row align="center" gap={1}>
+              <text color="#365C41" size="xs">Ver resumo</text>
+              <icon name="arrow-up-right" color="#365C41" size="xs"/>
+            </row>
+          </pressable>
+        </row>
+        <row justify="between">
+          <text color="#71806A" size="xs">Lavagens previstas</text>
+          <text color="#304B38" size="sm" weight="medium">{projected===null?"Por calcular":projected.toLocaleString("pt-PT",{maximumFractionDigits:1})}</text>
+        </row>
+        <row justify="between">
+          <text color="#71806A" size="xs">Custo doméstico</text>
+          <text color="#304B38" size="sm" weight="medium">Por calcular</text>
+        </row>
+      </box>
+    </box>
+  {:else if tab==="Lavandarias"}
+    <box padding={3} gap={3}>
+      <box gap={1}>
+        <title color="#304B38" size="lg">Lavandarias</title>
+        <text color="#71806A" size="sm">Acompanha os custos das lavagens fora de casa.</text>
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <row align="center" gap={2}>
+          <icon name="map-pin" color="#398363" size="sm"/>
+          <text color="#304B38" weight="semibold" size="sm">1. Ponto de partida</text>
+        </row>
+        <row align="end" gap={2}>
+          <box flex="1" gap={1}>
+            <text color="#849184" size="xs">Morada habitual</text>
+            {#if editAddress}
+              <input value={tempAddress} onChange={setTempAddress} placeholder="Introduz a morada"/>
+            {:else}
+              <text color="#304B38" weight="semibold" size="sm">{baseAddress||address||"A tua morada guardada"}</text>
+            {/if}
+          </box>
+          {#if !editAddress}
+            <pressable onClick={()=>{setTempAddress(baseAddress||address);setEditAddress(true)}} background="#EDF2E9" radius="full" padding={3}>
+              <icon name="pencil" color="#398363" size="sm"/>
+            </pressable>
+          {/if}
+        </row>
+        {#if editAddress}
+          <row gap={2}>
+            <button size="sm" onClick={()=>{setBaseAddress(tempAddress);setEditAddress(false)}}>Guardar</button>
+            <button size="sm" variant="outline" color="secondary" onClick={()=>setEditAddress(false)}>Cancelar</button>
+          </row>
+        {/if}
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <row align="center" gap={2}>
+          <icon name="store" color="#398363" size="sm"/>
+          <text color="#304B38" weight="semibold" size="sm">2. Escolher lavandaria</text>
+        </row>
+        <input value={laundrySearch} onChange={v=>{setLaundrySearch(v);setLaundrySelected("");setFavoriteMessage("")}} placeholder="Pesquisar nome ou localização" pill size="lg"/>
+        <row align="center" gap={2}>
+          <box flex="1">
+            <button block color="secondary" variant="outline" onClick={()=>setLaundryMap(!laundryMap)}><icon name="map" inline size="xs"/> Procurar no mapa</button>
+          </box>
+          <popover showOnHover>
+            <popover-trigger>
+              <pressable onClick={()=>{if(!laundrySelected){setFavoriteMessage("Seleciona primeiro uma lavandaria para a guardar como favorita.");return}const already=favorites.includes(laundrySelected);setFavorites(already?favorites.filter(x=>x!==laundrySelected):[...favorites,laundrySelected]);setFavoriteMessage(already?"Favorito removido.":"Lavandaria guardada nos favoritos desta demonstração.")}} background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="lg" size="38px" align="center" justify="center" tooltip="Marcar como favorita">
+                <icon name="bookmark" color="#547B52" fill={favorites.includes(laundrySelected)&&laundrySelected?"#EAF2DE":"none"} size="sm"/>
+              </pressable>
+            </popover-trigger>
+            <popover-content side="top"><text size="xs">Marcar como favorita</text></popover-content>
+          </popover>
+        </row>
+        {#if laundryMap}
+          <box background="#F0F3EC" radius="lg" padding={3} gap={2}>
+            <text color="#304B38" size="sm" weight="medium">Procurar no mapa</text>
+            <text color="#71806A" size="xs">A pesquisa e a seleção de lavandarias no mapa necessitam de integração com um serviço de mapas e dados de estabelecimentos em Portugal.</text>
+          </box>
+        {/if}
+        {#if laundrySearch.trim()!==""}
+          <box background="#FAFAF5" border={{size:1,color:"#DCE8D2"}} radius="lg" padding={2} gap={2}>
+            <text color="#71806A" size="xs">Pesquisa introduzida: {laundrySearch}</text>
+            <text color="#71806A" size="xs">A apresentação de resultados e a seleção de uma lavandaria dependem da integração da pesquisa de estabelecimentos.</text>
+          </box>
+        {/if}
+        {#if favoriteMessage}<text color="#547B52" size="xs">{favoriteMessage}</text>{/if}
+        <row align="center" justify="between" gap={2}>
+          <row align="center" gap={2}>
+            <icon name="route" color="#71806A" size="xs"/>
+            <text color="#71806A" size="xs">Distância de ida e volta</text>
+          </row>
+          <text color="#304B38" size="xs" weight="medium">Por calcular</text>
+        </row>
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={2}>
+        <row align="center" gap={2}>
+          <icon name="car-front" color="#398363" size="sm"/>
+          <text color="#304B38" weight="semibold" size="sm">3. Custo da deslocação</text>
+        </row>
+        <title color="#304B38" size="lg">Por calcular</title>
+        <text color="#71806A" size="xs">É necessário confirmar a distância, o consumo do veículo e o preço da energia ou do combustível.</text>
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <row align="center" gap={2}>
+          <icon name="wallet" color="#398363" size="sm"/>
+          <text color="#304B38" weight="semibold" size="sm">4. Orçamento mensal</text>
+        </row>
+        <label>Preço do serviço por visita (€)</label>
+        <input value={servicePrice} onChange={setServicePrice} placeholder="Introduz o preço"/>
+        <label>Visitas por mês</label>
+        <input value={visits} onChange={setVisits}/>
+        <checkbox checked={travelIncluded} onChange={setTravelIncluded} lineThrough={false}>Incluir custo das deslocações</checkbox>
+      </box>
+      <box background="#E3EBDF" border={{size:1,color:"#C9DEAB"}} radius="xl" padding={3} gap={3}>
+        <title color="#304B38" size="md">Resumo mensal da lavandaria</title>
+        <row justify="between">
+          <text color="#547B52" size="sm">Serviço por mês</text>
+          <text color="#304B38" size="sm" weight="semibold">{serviceTotal===null?"Por calcular":money(serviceTotal)}</text>
+        </row>
+        <row justify="between">
+          <text color="#547B52" size="sm">Deslocações por mês</text>
+          <text color="#304B38" size="sm" weight="semibold">{travelIncluded?"Por calcular":"Não incluídas"}</text>
+        </row>
+        <divider color="#C9DEAB"/>
+        <row justify="between">
+          <text color="#304B38" weight="semibold">Total mensal</text>
+          <title color="#304B38" size="lg">{travelIncluded||serviceTotal===null?"Por calcular":money(serviceTotal)}</title>
+        </row>
+      </box>
+      <text color="#71806A" size="xs">Os preços devem ser introduzidos pelo utilizador ou confirmados junto da lavandaria. Não foram inventados preçários.</text>
+    </box>
+  {:else if tab==="Perfil"}
+    <box background="#F6F5EE" padding={2} gap={3}>
+      <box gap={2}>
+        <title color="#304B38" size="md" weight="medium">Perfil e orçamento</title>
+        <text color="#71806A" size="sm">Personaliza o teu orçamento e as tuas preferências.</text>
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <row align="center" gap={2}>
+          <icon name="wallet" color="#398363" size="sm"/>
+          <box flex="1" gap={1}>
+            <text color="#304B38" weight="semibold">O teu orçamento mensal</text>
+            <text color="#71806A" size="xs">Quanto queres gastar por mês em lavagens?</text>
+          </box>
+        </row>
+        <box gap={2}>
+          <text color="#626262" size="sm" weight="medium">Orçamento mensal (€)</text>
+          <input value={budget} onChange={v=>{setBudget(v);setBudgetError("")}} placeholder="Introduz o teu orçamento" pill size="lg"/>
+        </box>
+        {#if budgetError}<text color="#A44836" size="xs">{budgetError}</text>{/if}
+        <button block color="primary" onClick={()=>{const n=positive(budget);if(n===null){setBudgetError("Introduz um valor válido superior a zero.");return}setSavedBudget(n)}}>Guardar orçamento</button>
+        {#if savedBudget!==null}
+          <row align="center" gap={2}>
+            <icon name="check-circle-2" color="#547B52" size="sm"/>
+            <text color="#304B38" size="sm">Orçamento mensal definido: {money(savedBudget)}</text>
+          </row>
+        {/if}
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <pressable onClick={()=>setIncomeOpen(!incomeOpen)}>
+          <row align="center" gap={2}>
+            <icon name="banknote" color="#398363" size="sm"/>
+            <box flex="1" gap={1}>
+              <text color="#304B38" weight="semibold">Rendimento pessoal</text>
+              <text color="#71806A" size="xs">Opcional · Percentagem do rendimento</text>
+            </box>
+            <icon name={incomeOpen?"chevron-up":"chevron-down"} color="#71806A" size="sm"/>
+          </row>
+        </pressable>
+        {#if incomeOpen}
+          <box gap={2}>
+            <text color="#626262" size="sm" weight="medium">Rendimento líquido mensal (€)</text>
+            <input value={income} onChange={v=>{setIncome(v);setIncomeError("")}} placeholder="Introduz o rendimento líquido mensal" pill size="lg"/>
+            <text color="#71806A" size="xs">Opcional. Utilizado para contextualizar o orçamento de lavagens.</text>
+            {#if incomeError}<text color="#A44836" size="xs">{incomeError}</text>{/if}
+            <button block color="primary" onClick={()=>{const n=positive(income);if(n===null){setIncomeError("Introduz um valor válido superior a zero.");return}setSavedIncome(n)}}>Guardar rendimento</button>
+            {#if savedIncome!==null&&savedBudget!==null}
+              <box background="#EAF2DE" radius="lg" padding={3}>
+                <text color="#304B38" size="sm">O orçamento de lavagens representa {((savedBudget/savedIncome)*100).toLocaleString("pt-PT",{maximumFractionDigits:1})}% do rendimento mensal.</text>
+              </box>
+            {:else if savedIncome!==null}
+              <text color="#547B52" size="xs">Rendimento guardado nesta demonstração.</text>
+            {/if}
+          </box>
+        {/if}
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <pressable onClick={()=>setPreferencesOpen(!preferencesOpen)}>
+          <row align="center" gap={2}>
+            <icon name="sliders-horizontal" color="#398363" size="sm"/>
+            <box flex="1" gap={1}>
+              <text color="#304B38" weight="semibold">Preferências de poupança</text>
+              <text color="#71806A" size="xs">Personaliza as recomendações</text>
+            </box>
+            <icon name={preferencesOpen?"chevron-up":"chevron-down"} color="#71806A" size="sm"/>
+          </row>
+        </pressable>
+        {#if preferencesOpen}
+          <text color="#304B38" size="sm" weight="medium">O que valorizas mais?</text>
+          <radio-group direction="col" value={preference} onChange={v=>{setPreference(v);setPreferenceSaved(false)}}>
+            <radio value="equilibrar">
+              <box gap={1}>
+                <text color="#304B38" size="sm" weight="medium">Equilibrar poupança e conveniência</text>
+                <text color="#71806A" size="xs">Reduzir custos sem alterar demasiado os teus hábitos.</text>
+              </box>
+            </radio>
+            <radio value="maximo">
+              <box gap={1}>
+                <text color="#304B38" size="sm" weight="medium">Poupar ao máximo</text>
+                <text color="#71806A" size="xs">Dar prioridade às opções com menor custo total.</text>
+              </box>
+            </radio>
+          </radio-group>
+          <box background="#F0F3EC" radius="lg" padding={3}>
+            <text color="#547B52" size="xs">As recomendações utilizam automaticamente a frequência definida na secção «Lavagens».</text>
+          </box>
+          <button block color="primary" onClick={()=>setPreferenceSaved(true)}>Guardar preferência</button>
+          {#if preferenceSaved}<text color="#547B52" size="xs">Preferência guardada nesta demonstração.</text>{/if}
+        {/if}
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <pressable onClick={()=>setAccuracyOpen(!accuracyOpen)}>
+          <row align="center" gap={2}>
+            <icon name="shield-check" color="#398363" size="sm"/>
+            <box flex="1" gap={1}>
+              <text color="#304B38" weight="semibold">Precisão dos cálculos</text>
+              <text color="#71806A" size="xs">Estado dos dados utilizados nas estimativas</text>
+            </box>
+            <icon name={accuracyOpen?"chevron-up":"chevron-down"} color="#71806A" size="sm"/>
+          </row>
+        </pressable>
+        {#if accuracyOpen}
+          <box background="#F8FAF7" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+            <row align="center" gap={2}>
+              <icon name={savedBudget!==null?"check-circle-2":"circle-help"} color={savedBudget!==null?"#547B52":"#A28757"} size="sm"/>
+              <text color="#304B38" size="sm">{savedBudget!==null?"Orçamento definido":"Orçamento por definir"}</text>
+            </row>
+            <row align="center" gap={2}>
+              <icon name="circle-help" color="#A28757" size="sm"/>
+              <text color="#304B38" size="sm">Tarifário da água por confirmar</text>
+            </row>
+            <row align="center" gap={2}>
+              <icon name="circle-help" color="#A28757" size="sm"/>
+              <text color="#304B38" size="sm">Consumos da máquina por confirmar</text>
+            </row>
+          </box>
+          <text color="#71806A" size="xs">Estados ilustrativos. Na aplicação final, estes indicadores devem refletir os dados efetivamente guardados.</text>
+          <text color="#547B52" size="sm">Os valores introduzidos manualmente devem ser distinguidos dos dados técnicos verificados e das estimativas calculadas.</text>
+          <text color="#71806A" size="xs">A atualização de modelos, consumos, tarifários e preçários necessita de fontes verificadas e de validação.</text>
+        {/if}
+      </box>
+      <box background="#FFFFFF" border={{size:1,color:"#DCE8D2"}} radius="xl" padding={3} gap={3}>
+        <pressable onClick={()=>setPrivacyOpen(!privacyOpen)}>
+          <row align="center" gap={2}>
+            <icon name="lock-keyhole" color="#398363" size="sm"/>
+            <box flex="1" gap={1}>
+              <text color="#304B38" weight="semibold">Dados e privacidade</text>
+              <text color="#71806A" size="xs">Informações guardadas e respeito pela precisão</text>
+            </box>
+            <icon name={privacyOpen?"chevron-up":"chevron-down"} color="#71806A" size="sm"/>
+          </row>
+        </pressable>
+        {#if privacyOpen}
+          <row align="center" gap={2}>
+            <icon name="map-pin" color="#398363" size="sm"/>
+            <text color="#304B38" size="sm" weight="semibold">Morada de referência</text>
+          </row>
+          <text color="#71806A" size="xs">Define a localização de referência para calcular deslocações às lavandarias.</text>
+          <input value={address} onChange={setAddress} placeholder="Pesquisar morada ou localidade" pill size="lg"/>
+          <button block color="secondary" variant="outline" onClick={()=>setProfileMap(!profileMap)}><icon name="map" inline size="sm"/> Procurar no mapa</button>
+          {#if profileMap}
+            <box background="#F0F3EC" radius="lg" padding={3}>
+              <text color="#71806A" size="xs">A seleção no mapa ainda depende da integração de um serviço de mapas.</text>
+            </box>
+          {/if}
+          <divider color="#DCE8D2"/>
+          <row align="center" gap={2}>
+            <icon name="car-front" color="#398363" size="sm"/>
+            <box flex="1" gap={1}>
+              <text color="#304B38" size="sm" weight="medium">Deslocações</text>
+              <text color="#71806A" size="xs">Dados opcionais para personalizar o custo das deslocações às lavandarias.</text>
+            </box>
+          </row>
+          <box gap={2}>
+            <text color="#626262" size="sm" weight="medium">Veículo habitual</text>
+            <input value={vehicle} onChange={v=>{setVehicle(v);setTravelSaved(false)}} placeholder="Marca e modelo ou identificação do veículo" pill size="lg"/>
+          </box>
+          <box gap={2}>
+            <text color="#626262" size="sm" weight="medium">Tipo de combustível</text>
+            <select block value={fuel} onChange={v=>{setFuel(v);setSavedFuelPrice(null);setFuelPrice("");setTravelSaved(false)}} placeholder="Seleciona o combustível" options={[{value:"gasolina",label:"Gasolina"},{value:"gasoleo",label:"Gasóleo"},{value:"gpl",label:"GPL Auto"},{value:"eletrico",label:"Elétrico"},{value:"hibrido",label:"Híbrido"}]}/>
+          </box>
+          <box gap={2}>
+            <text color="#626262" size="sm" weight="medium">Consumo médio do veículo</text>
+            <input value={consumption} onChange={v=>{setConsumption(v);setTravelSaved(false)}} placeholder={fuel==="eletrico"?"Consumo médio (kWh/100 km)":"Consumo médio (L/100 km)"} pill size="lg"/>
+            <text color="#71806A" size="xs">Indica o consumo médio do veículo para estimar o custo das viagens de ida e volta.</text>
+          </box>
+          <box gap={2}>
+            <text color="#626262" size="sm" weight="medium">Preço de referência {fuel==="eletrico"?"da eletricidade (€/kWh)":"do combustível (€/L)"}</text>
+            {#if editFuelPrice}
+              <row align="center" gap={2}>
+                <box flex="1"><input value={fuelPrice} onChange={v=>{setFuelPrice(v);setFuelPriceError("")}} placeholder="Preço pago (opcional)" pill/></box>
+                <pressable onClick={()=>{const n=positive(fuelPrice);if(n===null){setFuelPriceError("Introduz um preço válido.");return}setSavedFuelPrice(n);setEditFuelPrice(false)}} padding={2}><icon name="check" color="#398363"/></pressable>
+                <pressable onClick={()=>setEditFuelPrice(false)} padding={2}><icon name="x" color="#71806A"/></pressable>
+              </row>
+            {:else}
+              <pressable onClick={()=>setEditFuelPrice(true)} border={{size:1,color:"#DCE8D2"}} radius="full" padding={3}>
+                <row align="center" gap={2}>
+                  <box flex="1">
+                    <text color="#899589" size="sm">{savedFuelPrice===null?"A aguardar atualização automática":savedFuelPrice.toLocaleString("pt-PT",{minimumFractionDigits:3,maximumFractionDigits:3})+(fuel==="eletrico"?" €/kWh":" €/L")}</text>
+                  </box>
+                  <icon name="pencil" color="#547B52" size="sm"/>
+                </row>
+              </pressable>
+            {/if}
+            {#if fuelPriceError}<text color="#A44836" size="xs">{fuelPriceError}</text>{/if}
+            <row align="start" gap={2}>
+              <icon name="info" color="#71806A" size="xs"/>
+              <box flex="1">
+                <text color="#71806A" size="xs">{savedFuelPrice===null?"Fonte e data: por confirmar. A atualização automática depende da integração de preços verificados em Portugal.":"Preço introduzido manualmente · Fonte: utilizador · Data de registo: por confirmar"}</text>
+              </box>
+            </row>
+          </box>
+          <button block color="primary" onClick={()=>setTravelSaved(true)}>Guardar dados opcionais</button>
+          {#if travelSaved}<text color="#547B52" size="xs">Dados opcionais guardados nesta demonstração.</text>{/if}
+        {/if}
+      </box>
+      <text color="#849184" size="xs">Protótipo interativo. A sincronização com as outras secções, a consulta de dados verificados e a gravação permanente ainda dependem de implementação.</text>
+    </box>
+  {/if}
+  <box background="#EAF2DE" padding={3} gap={1}>
+    <row align="center" gap={2}>
+      <icon name="info" color="#547B52" size="sm"/>
+      <text color="#304B38" size="xs" weight="medium">Protótipo integrado de demonstração</text>
+    </row>
+    <text color="#547B52" size="xs">Os dados introduzidos permanecem durante esta interação. A persistência e a sincronização completas entre secções ainda não estão implementadas.</text>
+  </box>
+</box>
+
+Esta é a versão interativa consolidada com a última uniformização dos títulos das Lavandarias. Mantêm-se pendentes as funcionalidades que dependem de dados externos verificados, como a pesquisa de estabelecimentos, a leitura de faturas e a gravação permanente.
