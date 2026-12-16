@@ -163,8 +163,8 @@ const firebaseConfig={
   appId:'1:263566668628:web:c6110819ecddaa57588ec1'
 };
 try {
-  const {initializeApp}=await import('https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js');
-  const {getAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut}=await import('https://www.gstatic.com/firebasejs/12.17.1/firebase-auth.js');
+  const {initializeApp}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js');
+  const {getAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js');
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app);
   auth.languageCode='pt';
