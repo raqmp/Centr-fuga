@@ -381,9 +381,19 @@ try {
         'auth/internal-error':'O Google devolveu um erro interno. Confirma que o cliente OAuth e o projeto Firebase são os mesmos.'
       };
       // Apresentar um código de erro não sensível para diagnóstico, sem divulgar credenciais nem tokens.
-      const errorCode=typeof e?.code==='string'&&/^auth\/[a-z0-9-]+$/.test(e.code)?e.code:'auth/erro-desconhecido';
-      console.warn('Centrífuga — falha ao iniciar sessão:',errorCode);
-      authUI.error=(messages[errorCode]||'Não foi possível iniciar sessão com Google. Verifica se o domínio e o cliente OAuth pertencem a este projeto Firebase.')+' Código: '+errorCode+'.';
+      const rawCode=typeof e?.code==='string'?e.code:'';
+      const errorCode=/^[a-z][a-z0-9_/-]{1,90}$/i.test(rawCode)?rawCode:'auth/erro-desconhecido';
+      // Não enviar erros, credenciais ou dados da conta para terceiros: só consola local.
+      console.error('Centrífuga — erro ao iniciar sessão com Google:',e);
+      let extra='';
+      if(errorCode==='auth/erro-desconhecido'){
+        const kind=typeof e?.name==='string'?e.name.slice(0,40):'Erro de navegador';
+        const rawMessage=typeof e?.message==='string'?e.message:'';
+        // Exibir apenas texto diagnóstico curto; remover endereços/IDs que possam conter tokens.
+        const safeMessage=rawMessage.replace(/https?:\/\/\S+/gi,'[endereço]').replace(/[A-Za-z0-9_-]{80,}/g,'[valor ocultado]').replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[email ocultado]').slice(0,180);
+        extra=' Detalhe: '+kind+(safeMessage?' — '+safeMessage:' (sem mensagem técnica)')+'.';
+      }
+      authUI.error=(messages[errorCode]||'Não foi possível iniciar sessão com Google. Precisamos de confirmar o erro técnico apresentado.')+' Código: '+errorCode+'.'+extra;
     }finally{authUI.busy=false;updateAuthPanel()}
   };
   authLogout=async()=>{
