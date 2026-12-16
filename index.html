@@ -155,7 +155,7 @@ function cancelSync(){if(syncTimer){clearTimeout(syncTimer);syncTimer=null}syncR
 function resetAccountState(user){
   cancelSync();
   if(typeof remoteStop==='function'){try{remoteStop()}catch{}}
-  remoteStop=null;remoteSave=null;remoteLoad=null;
+  remoteStop=null; // O serviço Firestore continua disponível após trocar de conta.
   activeUid=user?.uid||null;states=[];
   syncUI.loading=!!activeUid;syncUI.ready=false;syncUI.pending=false;syncUI.saving=false;
   syncUI.status=activeUid?'A recuperar os teus dados…':'';syncUI.error='';syncUI.revision++;
