@@ -282,7 +282,7 @@ function mountAccountBar(root){
   const fallback=(authUI.user.email||'').split('@')[0].trim();
   const firstName=(fullName||fallback).split(/\s+/)[0]||'Utilizador';
   const mainTitle=header?.querySelector('.title');
-  if(mainTitle)mainTitle.textContent='Olá, '+firstName;
+  if(mainTitle)mainTitle.textContent='Olá, '+firstName+'!';
   // Botão centrado após o conteúdo de qualquer um dos cinco separadores.
   const footer=makeAuthElement('footer','account-footer');
   const syncStatus=makeAuthElement('div','account-footer__message');syncStatus.id='centrifuga-sync-status';
