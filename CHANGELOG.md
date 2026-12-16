@@ -20,3 +20,12 @@
 - Em Chromium local, a interface abriu e foi possível alternar entre as cinco secções sem erros JavaScript observados.
 - Acrescentado workflow GitHub Actions para publicar somente `index.html` no GitHub Pages; a ativação em Settings → Pages pode ainda ser necessária.
 - Catálogo de 64 PNG e briefing DOCX original continuam pendentes de transferência binária para o repositório.
+
+## 16-12-2026 — Integração Google Login (Firebase)
+
+- Adicionado painel de autenticação discreto após o cabeçalho original.
+- Introduzidos botões «Continuar com Google» e «Terminar sessão» através de Firebase Authentication e `signInWithPopup`.
+- Exibição do nome/e-mail da conta autenticada e mensagens de erro em português europeu.
+- Preservados o código do protótipo consolidado, as cinco secções e os cálculos originais.
+- Documentação em `docs/firebase_auth.md` sobre configuração, funcionamento, limitações e testes ainda necessários.
+- **Nota:** autenticação não guarda automaticamente dados de lavagens nem cria uma base de dados. O fluxo real de login no domínio Vercel fica por testar.

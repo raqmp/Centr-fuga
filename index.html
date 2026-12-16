@@ -1,4 +1,19 @@
 <!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Centrífuga</title><style>*{box-sizing:border-box}body{margin:0;background:#fff;font-family:Inter,Arial,sans-serif;color:#304B38;font-size:14px;line-height:1.45}#app{max-width:440px;margin:12px auto;padding:0 4px}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #547B52;outline-offset:2px}.pressable{border:0;background:transparent;text-align:left;padding:0;min-width:0;font:inherit;color:inherit}.button{background:#304B38;color:white;border:1px solid #304B38;border-radius:999px;padding:10px 16px;min-height:40px;font-size:13px;font-weight:600}.button.outline{background:white;color:#304B38;border-color:#DCE8D2}.button.small{min-height:32px;padding:5px 12px}.button:disabled{opacity:.5;cursor:default}.input,.select,.date-picker{border:1px solid #DCE8D2;background:#fff;border-radius:9px;padding:10px 12px;min-width:0;width:100%;min-height:40px}.title{font-weight:700;font-size:18px}.text{min-width:0}.row{min-width:0}.box{min-width:0}.divider{border:0;border-top:1px solid #DCE8D2;width:100%;margin:2px 0}.popover{position:relative}.popover-content{position:absolute;right:0;top:100%;z-index:5;background:white;border:1px solid #DCE8D2;border-radius:12px;box-shadow:0 4px 16px #0002;padding:10px;min-width:180px}.hoveronly{display:none!important}.popover:hover .hoveronly{display:flex!important}.popover-trigger{cursor:pointer}.icon{display:inline-block;flex-shrink:0;text-align:center}.checkbox,.radio-group label{display:flex;align-items:center;gap:8px}.checkbox input,.radio-group input{accent-color:#304B38}.grid-item{min-width:0}svg{display:block;flex-shrink:0}@media(max-width:450px){#app{margin:0;max-width:none;padding:0}}
+
+/* Autenticação Google — módulo independente, sem alterar os estilos originais. */
+.auth-panel{background:#F5F9EF;border-top:1px solid #DCE8D2;border-bottom:1px solid #DCE8D2;padding:11px 12px;color:#304B38;display:flex;flex-direction:column;gap:7px}
+.auth-panel__line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.auth-panel__copy{min-width:0;flex:1;font-size:12px;line-height:1.4}
+.auth-panel__heading{font-weight:700;font-size:13px;margin:0 0 2px}
+.auth-panel__detail{font-size:11px;color:#547B52;overflow-wrap:anywhere}
+.auth-panel__button{border:1px solid #304B38;border-radius:20px;background:#304B38;color:white;padding:8px 12px;font-size:12px;font-weight:600;min-height:36px;cursor:pointer;white-space:nowrap}
+.auth-panel__button:hover{background:#3F6044}
+.auth-panel__button:focus-visible{outline:2px solid #547B52;outline-offset:3px}
+.auth-panel__button[disabled]{opacity:.6;cursor:not-allowed}
+.auth-panel__button--outline{background:white;color:#304B38}
+.auth-panel__button--outline:hover{background:#EAF2DE}
+.auth-panel__notice{font-size:11px;color:#7D552C;line-height:1.4}
+.auth-panel__notice:empty{display:none}
 </style><div id="app"></div><script>function view(){cursor=0;
 const [tab,setTab]=DIL.useState("Resumo")
 const [month,setMonth]=DIL.useState(9)
@@ -98,5 +113,89 @@ function summaryIcon(name,color){const r=(x,y,width,height,rx=1.3)=>el("rect",{x
 function laundryIcon(o){const p=d=>el("path",{d},[]),c=(cx,cy,r)=>el("circle",{cx,cy,r},[]);const shapes={"map-pin":[p("M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"),c(12,10,3)],pencil:[p("m15 4 5 5M4 20l5-1L21 7l-4-4L5 15Z")],store:[p("M3 9 6 4h12l3 5v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9h18 M5 15v6h14v-6 M10 21v-6h4v6")],map:[p("m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2Z M9 3v15 M15 6v15")],bookmark:[p("M6 4h12v17l-6-4-6 4Z")],route:[c(6,18,3),c(18,6,3),p("M9 18h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h3")],"car-front":[p("M5 10 7 4h10l2 6 M3 11l2-1h14l2 1v8H3Z M5 19v2 M19 19v2 M6 14h2 M16 14h2")]};return el("svg",{viewBox:"0 0 24 24",width:o.size==="xs"?"12px":"16px",height:o.size==="xs"?"12px":"16px",fill:o.fill||"none",stroke:o.color||"#666666",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round"},shapes[o.name]||[])}
 function el(t,p,k){return {t,p,k}} function add(e,k){for(const x of k.flat(Infinity)){if(x===null||x===undefined||typeof x==='boolean')continue;e.append(typeof x==='object'?dom(x):document.createTextNode(String(x)))}}
 function dom({t,p,k}){let svg=['svg','rect','circle','path'].includes(t);let tag=({button:'button',pressable:'button',input:'input','date-picker':'input',select:'select',label:'label',text:'span',title:'div',icon:'span',divider:'hr',checkbox:'label',radio:'label'})[t]||'div';let e=svg?document.createElementNS('http://www.w3.org/2000/svg',t):document.createElement(tag);if(svg){for(let [a,v] of Object.entries(p))e.setAttribute(a.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),v);if(p.viewBox)e.setAttribute('viewBox',p.viewBox);add(e,k);return e}e.className=t;let a=e.style; if(['box','row','grid','grid-item','pressable','popover','popover-content','popover-trigger','radio-group'].includes(t)){a.display=t==='grid'?'grid':'flex';a.flexDirection=t==='row'?'row':'column';a.gap=len(p.gap??(t==='row'?2:1));}if(t==='grid')a.gridTemplateColumns=`repeat(${p.columns||2},minmax(0,1fr))`;if(p.background)a.background=p.background;if(p.color&&p.color.startsWith('#'))a.color=p.color;if(p.border)a.border=`${p.border.size||1}px solid ${p.border.color||'#DCE8D2'}`;if(p.radius)a.borderRadius=(rad[p.radius]||12)+'px';if(p.padding!==undefined)a.padding=typeof p.padding==='object'?`${len(p.padding.y||0)} ${len(p.padding.x||0)}`:len(p.padding);if(p.align)a.alignItems=p.align==='start'?'flex-start':p.align==='end'?'flex-end':p.align;if(p.justify)a.justifyContent=({between:'space-between',start:'flex-start',end:'flex-end'})[p.justify]||p.justify;if(p.flex)a.flex=p.flex;if(p.wrap)a.flexWrap=p.wrap;if(p.clip)a.overflow='hidden';for(let x of ['width','height','minWidth','maxWidth'])if(p[x])a[x]=len(p[x]);if(p.size&&['box','row'].includes(t))a.width=a.height=len(p.size);if(['text','title','label','icon'].includes(t)&&sizes[p.size])a.fontSize=sizes[p.size]+'px';if(p.weight)a.fontWeight=({medium:500,semibold:600,bold:700,normal:400})[p.weight];if(p.textAlign)a.textAlign=p.textAlign;if(p.block)a.width='100%';if(p.pill)a.borderRadius='999px';if(p.onClick)e.onclick=p.onClick;if(t==='button'||t==='pressable'){e.type='button';e.disabled=!!p.disabled;if(t==='button'){if(p.variant==='outline')e.classList.add('outline');if(p.size==='sm')e.classList.add('small')}}if(t==='icon'){e.textContent=icons[p.name]||'◇';e.setAttribute('aria-hidden','true');return e}if(t==='input'||t==='date-picker'){e.type=t==='date-picker'?'date':'text';e.value=p.value??'';e.placeholder=p.placeholder||'';e.oninput=()=>p.onChange?.(e.value);return e}if(t==='select'){if(p.placeholder){let o=new Option(p.placeholder,'');e.add(o)}for(let o of p.options||[])e.add(new Option(o.label,o.value));e.value=p.value??'';e.onchange=()=>p.onChange?.(e.value);return e}if(t==='checkbox'){let i=document.createElement('input');i.type='checkbox';i.checked=p.checked;i.onchange=()=>p.onChange(i.checked);e.append(i)}if(t==='radio-group'){for(let x of k.flat(Infinity)){if(x?.t==='radio'){let l=document.createElement('label'),i=document.createElement('input');i.type='radio';i.checked=p.value===x.p.value;i.onchange=()=>p.onChange(x.p.value);l.append(i);add(l,x.k);e.append(l)}}return e}if(t==='popover'){for(let x of k.flat(Infinity)){if(x?.t==='popover-content'&&!p.open&&!p.showOnHover)continue;let c=dom(x);if(x?.t==='popover-content'&&p.showOnHover)c.classList.add('hoveronly');e.append(c)}return e}if(t==='divider'){a.borderColor=p.color||'#DCE8D2'}add(e,k);return e}
-function render(){let old=document.activeElement, inputs=[...document.querySelectorAll('input,select')],idx=inputs.indexOf(old),start=old?.selectionStart,end=old?.selectionEnd;let root=document.getElementById('app');root.replaceChildren();add(root,view());if(idx>=0){let next=root.querySelectorAll('input,select')[idx];if(next&&next.tagName===old.tagName){next.focus({preventScroll:true});try{next.setSelectionRange(start,end)}catch{}}}}render();
-</script></html>
+function render(){let old=document.activeElement, inputs=[...document.querySelectorAll('input,select')],idx=inputs.indexOf(old),start=old?.selectionStart,end=old?.selectionEnd;let root=document.getElementById('app');root.replaceChildren();add(root,view());if(typeof mountAuthPanel==="function")mountAuthPanel(root);if(idx>=0){let next=root.querySelectorAll('input,select')[idx];if(next&&next.tagName===old.tagName){next.focus({preventScroll:true});try{next.setSelectionRange(start,end)}catch{}}}}
+
+/* Controlo UI: isolado dos cálculos e dos dados do protótipo. */
+const authUI={ready:false,busy:false,user:null,error:""};
+let authLogin=null,authLogout=null;
+function makeAuthElement(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
+function mountAuthPanel(root){
+  const frame=root.firstElementChild;
+  if(!frame||frame.children.length<2)return;
+  const panel=makeAuthElement('section','auth-panel');panel.id='centrifuga-auth';panel.setAttribute('aria-label','Acesso à conta');
+  const line=makeAuthElement('div','auth-panel__line');const copy=makeAuthElement('div','auth-panel__copy');
+  const heading=makeAuthElement('p','auth-panel__heading');heading.id='centrifuga-auth-heading';
+  const detail=makeAuthElement('div','auth-panel__detail');detail.id='centrifuga-auth-detail';
+  copy.append(heading,detail);
+  const btn=makeAuthElement('button','auth-panel__button');btn.id='centrifuga-auth-action';btn.type='button';
+  btn.onclick=()=>{if(authUI.user){if(authLogout)authLogout()}else if(authLogin)authLogin()};
+  line.append(copy,btn);const notice=makeAuthElement('div','auth-panel__notice');notice.id='centrifuga-auth-notice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');
+  panel.append(line,notice);frame.insertBefore(panel,frame.children[1]);updateAuthPanel();
+}
+function updateAuthPanel(){
+  const heading=document.getElementById('centrifuga-auth-heading'),detail=document.getElementById('centrifuga-auth-detail');
+  const btn=document.getElementById('centrifuga-auth-action'),notice=document.getElementById('centrifuga-auth-notice');
+  if(!heading||!detail||!btn||!notice)return;
+  if(authUI.user){
+    heading.textContent='Sessão iniciada';
+    detail.textContent=authUI.user.displayName||authUI.user.email||'Conta Google';
+    btn.textContent=authUI.busy?'A terminar…':'Terminar sessão';btn.classList.add('auth-panel__button--outline');
+  }else{
+    heading.textContent='A tua conta Centrífuga';
+    detail.textContent='Entra com Google para te identificares.';
+    btn.textContent=authUI.busy?'A autenticar…':authUI.ready?'Continuar com Google':'A preparar Google…';
+    btn.classList.remove('auth-panel__button--outline');
+  }
+  btn.disabled=!authUI.ready||authUI.busy;
+  notice.textContent=authUI.error||'Nota: os registos de lavagens ainda não são guardados na conta.';
+}
+render();
+</script>
+<script type="module">
+// Configuração pública Firebase Web fornecida pela proprietária do projeto.
+
+const firebaseConfig={
+  apiKey:'AIzaSyBukwxIZLxFL-VShrcQHy7MLR7-uYeLi6E',
+  authDomain:'centrifuga-517912.firebaseapp.com',
+  projectId:'centrifuga-517912',
+  storageBucket:'centrifuga-517912.firebasestorage.app',
+  messagingSenderId:'263566668628',
+  appId:'1:263566668628:web:c6110819ecddaa57588ec1'
+};
+try {
+  const {initializeApp}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js');
+  const {getAuth,GoogleAuthProvider,onAuthStateChanged,signInWithPopup,signOut}=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js');
+  const app=initializeApp(firebaseConfig);
+  const auth=getAuth(app);
+  auth.languageCode='pt';
+  const provider=new GoogleAuthProvider();
+  authLogin=async()=>{
+    if(authUI.busy)return;
+    authUI.busy=true;authUI.error='';updateAuthPanel();
+    try{await signInWithPopup(auth,provider)}
+    catch(e){
+      const messages={
+        'auth/popup-closed-by-user':'A janela de entrada foi fechada. Podes tentar novamente.',
+        'auth/cancelled-popup-request':'O pedido de entrada foi interrompido. Tenta novamente.',
+        'auth/popup-blocked':'O navegador bloqueou a janela Google. Autoriza pop-ups neste site.',
+        'auth/unauthorized-domain':'Este domínio ainda não está autorizado no Firebase Authentication.',
+        'auth/operation-not-allowed':'O início de sessão com Google não está ativado no Firebase.',
+        'auth/network-request-failed':'Não foi possível contactar o Google. Verifica a ligação à internet.',
+        'auth/account-exists-with-different-credential':'Esta conta já está ligada a outro método de entrada.'
+      };
+      authUI.error=messages[e.code]||'Não foi possível iniciar sessão. Verifica a configuração de Google no Firebase.';
+    }finally{authUI.busy=false;updateAuthPanel()}
+  };
+  authLogout=async()=>{
+    if(authUI.busy)return;
+    authUI.busy=true;authUI.error='';updateAuthPanel();
+    try{await signOut(auth)}catch(e){authUI.error='Não foi possível terminar sessão. Tenta novamente.'}
+    finally{authUI.busy=false;updateAuthPanel()}
+  };
+  onAuthStateChanged(auth,user=>{
+    authUI.user=user?{displayName:user.displayName||'',email:user.email||'',uid:user.uid}:null;
+    authUI.ready=true;authUI.error='';updateAuthPanel();
+  },()=>{authUI.ready=true;authUI.error='Não foi possível verificar o estado da sessão.';updateAuthPanel()});
+}catch(e){authUI.error='Não foi possível carregar a autenticação Google. Verifica a ligação e atualiza a página.';authUI.ready=false;updateAuthPanel()}
+</script>
+</html>
